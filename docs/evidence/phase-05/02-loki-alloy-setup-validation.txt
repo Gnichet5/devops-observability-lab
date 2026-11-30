@@ -1,0 +1,52 @@
+﻿=== 1. docker compose ps ===
+NAME         IMAGE                                 COMMAND                  SERVICE      CREATED          STATUS                    PORTS
+alloy        grafana/alloy:v1.22.0                 "/bin/alloy run --se…"   alloy        2 minutes ago    Up 11 seconds (healthy)   127.0.0.1:12345->12345/tcp
+grafana      grafana/grafana:13.2.7                "/run.sh"                grafana      20 minutes ago   Up 46 seconds (healthy)   127.0.0.1:3000->3000/tcp
+loki         grafana/loki:3.7.11                   "/usr/bin/loki -conf…"   loki         18 seconds ago   Up 17 seconds (healthy)   3100/tcp
+orders-api   devops-observability-lab-orders-api   "java -jar /app/app.…"   orders-api   2 minutes ago    Up 2 minutes (healthy)    127.0.0.1:8080->8080/tcp
+prometheus   prom/prometheus:v3.16.0               "/bin/prometheus --c…"   prometheus   36 minutes ago   Up 35 minutes (healthy)   127.0.0.1:9090->9090/tcp
+
+=== 2. Loki /ready (via grafana container on observability-net) ===
+docker : wget: server returned error: HTTP/1.1 503 Service Unavailable
+At line:15 char:10
++ $log += (docker compose exec -T grafana wget -qO- http://loki:3100/re ...
++          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (wget: server re...ice Unavailable:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+
+=== 3. Alloy discovery & logs ===
+alloy  | ts=2026-11-29T23:42:28.101524072Z level=info msg="Alloy is starting"
+alloy  | ts=2026-11-29T23:42:28.101857772Z level=info msg="boringcrypto enabled" enabled=false
+alloy  | ts=2026-11-29T23:42:28.102524772Z level=info msg="memory is not limited, skipping" package=github.com/KimMachineGun/automemlimit/memlimit
+alloy  | ts=2026-11-29T23:42:28.102744172Z level=info msg="no peer discovery configured: both join and discover peers are empty" service=cluster
+alloy  | ts=2026-11-29T23:42:28.106574673Z level=info msg="running usage stats reporter"
+alloy  | ts=2026-11-29T23:42:28.144477375Z level=info msg="starting complete graph evaluation" controller_path=/ controller_id="" trace_id=adfb1316662e90e8f05ff73553e3c16e
+alloy  | ts=2026-11-29T23:42:28.144775275Z level=info msg="finished node evaluation" controller_path=/ controller_id="" trace_id=adfb1316662e90e8f05ff73553e3c16e node_id=logging duration=216.1µs
+alloy  | ts=2026-11-29T23:42:28.144810275Z level=info msg="finished node evaluation" controller_path=/ controller_id="" trace_id=adfb1316662e90e8f05ff73553e3c16e node_id=otel duration=3.9µs
+alloy  | ts=2026-11-29T23:42:28.144821775Z level=info msg="finished node evaluation" controller_path=/ controller_id="" trace_id=adfb1316662e90e8f05ff73553e3c16e node_id=lokipipelinev2 duration=1µs
+alloy  | ts=2026-11-29T23:42:28.144902975Z level=info msg="finished node evaluation" controller_path=/ controller_id="" trace_id=adfb1316662e90e8f05ff73553e3c16e node_id=labelstore duration=69.4µs
+alloy  | ts=2026-11-29T23:42:28.145503775Z level=info msg="finished node evaluation" controller_path=/ controller_id="" trace_id=adfb1316662e90e8f05ff73553e3c16e node_id=discovery.docker.containers duration=512.4µs
+alloy  | ts=2026-11-29T23:42:28.145951275Z level=info msg="finished node evaluation" controller_path=/ controller_id="" trace_id=adfb1316662e90e8f05ff73553e3c16e node_id=discovery.relabel.orders_api duration=341.3µs
+alloy  | ts=2026-11-29T23:42:28.146051276Z level=info msg="finished node evaluation" controller_path=/ controller_id="" trace_id=adfb1316662e90e8f05ff73553e3c16e node_id=tracing duration=35.7µs
+alloy  | ts=2026-11-29T23:42:28.146203376Z level=info msg="finished node evaluation" controller_path=/ controller_id="" trace_id=adfb1316662e90e8f05ff73553e3c16e node_id=remotecfg duration=131.4µs
+alloy  | ts=2026-11-29T23:42:28.146321076Z level=info msg="applying non-TLS config to HTTP server" service=http
+alloy  | ts=2026-11-29T23:42:28.146346276Z level=info msg="finished node evaluation" controller_path=/ controller_id="" trace_id=adfb1316662e90e8f05ff73553e3c16e node_id=http duration=57.3µs
+alloy  | ts=2026-11-29T23:42:28.146363776Z level=info msg="finished node evaluation" controller_path=/ controller_id="" trace_id=adfb1316662e90e8f05ff73553e3c16e node_id=cluster duration=2.6µs
+alloy  | ts=2026-11-29T23:42:28.146387876Z level=info msg="finished node evaluation" controller_path=/ controller_id="" trace_id=adfb1316662e90e8f05ff73553e3c16e node_id=livedebugging duration=13.4µs
+alloy  | ts=2026-11-29T23:42:28.146409376Z level=info msg="finished node evaluation" controller_path=/ controller_id="" trace_id=adfb1316662e90e8f05ff73553e3c16e node_id=ui duration=2.2µs
+alloy  | ts=2026-11-29T23:42:28.147983676Z level=info msg="finished node evaluation" controller_path=/ controller_id="" trace_id=adfb1316662e90e8f05ff73553e3c16e node_id=loki.write.local duration=1.5565ms
+alloy  | ts=2026-11-29T23:42:28.148860776Z level=info msg="finished node evaluation" controller_path=/ controller_id="" trace_id=adfb1316662e90e8f05ff73553e3c16e node_id=loki.process.orders_api duration=750µs
+alloy  | ts=2026-11-29T23:42:28.150471076Z level=info msg="finished node evaluation" controller_path=/ controller_id="" trace_id=adfb1316662e90e8f05ff73553e3c16e node_id=loki.source.docker.orders_api duration=1.4976ms
+alloy  | ts=2026-11-29T23:42:28.150547876Z level=info msg="finished complete graph evaluation" controller_path=/ controller_id="" trace_id=adfb1316662e90e8f05ff73553e3c16e duration=6.580201ms
+alloy  | ts=2026-11-29T23:42:28.150793876Z level=info msg="scheduling loaded components and services" controller_id=""
+alloy  | ts=2026-11-29T23:42:28.151069576Z level=info msg="{^_^} Alloy is running"
+alloy  | ts=2026-11-29T23:42:28.151349976Z level=info msg="starting cluster node" service=cluster peers_count=0 peers="" advertise_addr=127.0.0.1:12345 minimum_cluster_size=0 minimum_size_wait_timeout=0s
+alloy  | ts=2026-11-29T23:42:28.151653576Z level=info msg="peers changed" service=cluster peers_count=1 min_cluster_size=0 peers=56561298d67f
+alloy  | ts=2026-11-29T23:42:28.164631077Z level=info msg="now listening for http traffic" service=http addr=0.0.0.0:12345
+
+=== 4. Grafana Loki Datasource Health ===
+{"message":"Data source successfully connected.","status":"OK"}
+
+=== 5. Grafana Dashboards (overview + logs) ===
+Overview: Orders API â Service Overview (uid=orders-api-overview)
+Logs: Orders API â Logs & Diagnostics (uid=orders-api-logs)

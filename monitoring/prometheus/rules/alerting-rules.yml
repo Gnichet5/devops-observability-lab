@@ -1,0 +1,74 @@
+groups:
+  - name: orders_api_alerting_rules
+    rules:
+      - alert: OrdersApiDown
+        expr: up{job="orders-api"} == 0
+        for: 15s
+        labels:
+          severity: critical
+          service: orders-api
+          env: lab
+        annotations:
+          summary: "Orders API indisponivel no scrape do Prometheus"
+          description: "O target orders-api esta retornando up == 0 ha mais de 15s."
+          runbook: "docs/runbooks/orders-api-down.md"
+
+      - alert: InventoryApiDown
+        expr: up{job="inventory-api"} == 0
+        for: 15s
+        labels:
+          severity: critical
+          service: inventory-api
+          env: lab
+        annotations:
+          summary: "Inventory API indisponivel no scrape do Prometheus"
+          description: "O servico dependente inventory-api esta retornando up == 0 ha mais de 15s."
+          runbook: "docs/runbooks/orders-api-down.md"
+
+      - alert: OrdersApiHighErrorRate
+        expr: (sli:orders_api:requests_error:rate1m / (sli:orders_api:requests_total:rate1m > 0.1)) > 0.05
+        for: 30s
+        labels:
+          severity: critical
+          service: orders-api
+          env: lab
+        annotations:
+          summary: "Taxa de erros HTTP 5xx acima de 5% na Orders API"
+          description: "A taxa de falhas 5xx em endpoints /pedidos/* ultrapassou 5% (valor atual: {{ $value | humanizePercentage }})."
+          runbook: "docs/runbooks/high-error-rate.md"
+
+      - alert: OrdersApiHighLatency
+        expr: (sli:orders_api:latency_le_500ms_ratio:1m < 0.95) and (sli:orders_api:requests_total:rate1m > 0.1)
+        for: 30s
+        labels:
+          severity: warning
+          service: orders-api
+          env: lab
+        annotations:
+          summary: "SLI de latencia (<= 500ms) abaixo de 95% na Orders API"
+          description: "Menos de 95% das requisicoes validas estao respondendo em ate 500ms (atual: {{ $value | humanizePercentage }})."
+          runbook: "docs/runbooks/dependency-latency.md"
+
+      - alert: OrdersApiHighErrorBudgetBurn
+        expr: (sli:orders_api:burn_rate:5m > 14.4) and (sum(rate(http_server_requests_seconds_count{job="orders-api", uri=~"/pedidos/.*"}[5m])) > 0.1)
+        for: 30s
+        labels:
+          severity: critical
+          service: orders-api
+          env: lab
+        annotations:
+          summary: "Consumo acelerado de Error Budget na Orders API (burn rate > 14.4x)"
+          description: "O burn rate de 5 minutos esta em {{ printf \"%.2f\" $value }}x em relacao ao SLO de 99.9%."
+          runbook: "docs/runbooks/high-error-rate.md"
+
+      - alert: OrdersApiProbeFailed
+        expr: probe_success{job="blackbox-orders-api"} == 0
+        for: 15s
+        labels:
+          severity: critical
+          service: orders-api
+          env: lab
+        annotations:
+          summary: "Falha na sondagem black-box HTTP da Orders API"
+          description: "O Blackbox Exporter falhou ao sondar GET /pedidos/1001 ha mais de 15s."
+          runbook: "docs/runbooks/orders-api-down.md"

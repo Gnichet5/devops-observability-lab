@@ -1,0 +1,311 @@
+﻿=== 1. Rebuild orders-api & restart grafana ===
+docker :  Image devops-observability-lab-inventory-api Building 
+At line:7 char:10
++ $log += (docker compose up -d --build orders-api 2>&1 | Out-String).T ...
++          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ( Image devops-o...y-api Building :String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+ Image devops-observability-lab-orders-api Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 1.24kB done
+#1 DONE 0.0s
+
+#2 [orders-api internal] load build definition from Dockerfile
+#2 transferring dockerfile: 1.34kB 0.0s done
+#2 DONE 0.1s
+
+#3 [inventory-api internal] load build definition from Dockerfile
+#3 transferring dockerfile: 1.21kB 0.0s done
+#3 DONE 0.1s
+
+#4 [inventory-api internal] load metadata for docker.io/library/maven:3.9.9-eclipse-temurin-21-alpine
+#4 ...
+
+#5 [auth] library/eclipse-temurin:pull token for registry-1.docker.io
+#5 DONE 0.0s
+
+#6 [auth] library/maven:pull token for registry-1.docker.io
+#6 DONE 0.0s
+
+#7 [inventory-api internal] load metadata for docker.io/library/eclipse-temurin:21.0.6_7-jre-alpine
+#7 DONE 1.2s
+
+#4 [inventory-api internal] load metadata for docker.io/library/maven:3.9.9-eclipse-temurin-21-alpine
+#4 DONE 1.2s
+
+#8 [orders-api internal] load .dockerignore
+#8 transferring context: 93B 0.0s done
+#8 DONE 0.0s
+
+#9 [inventory-api internal] load .dockerignore
+#9 transferring context: 93B 0.0s done
+#9 DONE 0.1s
+
+#10 [orders-api internal] load build context
+#10 DONE 0.0s
+
+#11 [inventory-api builder 1/7] FROM docker.io/library/maven:3.9.9-eclipse-temurin-21-alpine@sha256:5a8b906c4faa11d33f6c74758f67db8eac25441e14b0729f6d50ff78992be58a
+#11 resolve docker.io/library/maven:3.9.9-eclipse-temurin-21-alpine@sha256:5a8b906c4faa11d33f6c74758f67db8eac25441e14b0729f6d50ff78992be58a
+#11 resolve docker.io/library/maven:3.9.9-eclipse-temurin-21-alpine@sha256:5a8b906c4faa11d33f6c74758f67db8eac25441e14b0729f6d50ff78992be58a 0.1s done
+#11 DONE 0.1s
+
+#12 [orders-api runtime 1/6] FROM docker.io/library/eclipse-temurin:21.0.6_7-jre-alpine@sha256:4e9ab608d97796571b1d5bbcd1c9f430a89a5f03fe5aa6c093888ceb6756c502
+#12 resolve docker.io/library/eclipse-temurin:21.0.6_7-jre-alpine@sha256:4e9ab608d97796571b1d5bbcd1c9f430a89a5f03fe5aa6c093888ceb6756c502 0.1s done
+#12 DONE 0.1s
+
+#10 [orders-api internal] load build context
+#10 transferring context: 6.77kB 0.0s done
+#10 DONE 0.1s
+
+#13 [inventory-api internal] load build context
+#13 transferring context: 987B 0.0s done
+#13 DONE 0.1s
+
+#14 [inventory-api builder 7/7] RUN mvn -B clean package
+#14 CACHED
+
+#15 [inventory-api runtime 3/6] RUN addgroup -S appgroup && adduser -S appuser -G appgroup
+#15 CACHED
+
+#16 [inventory-api builder 5/7] RUN mvn -B dependency:go-offline
+#16 CACHED
+
+#17 [inventory-api runtime 2/6] WORKDIR /app
+#17 CACHED
+
+#18 [inventory-api builder 6/7] COPY src ./src
+#18 CACHED
+
+#19 [inventory-api runtime 4/6] COPY --from=builder /build/target/inventory-api.jar /app/app.jar
+#19 CACHED
+
+#20 [inventory-api builder 4/7] COPY pom.xml .
+#20 CACHED
+
+#21 [inventory-api runtime 5/6] COPY --from=builder /tmp/opentelemetry-javaagent.jar /app/opentelemetry-javaagent.jar
+#21 CACHED
+
+#22 [inventory-api runtime 6/6] RUN chown appuser:appgroup /app/app.jar /app/opentelemetry-javaagent.jar
+#22 CACHED
+
+#23 [inventory-api builder 2/7] WORKDIR /build
+#23 CACHED
+
+#24 [orders-api builder 4/7] COPY pom.xml .
+#24 CACHED
+
+#25 [inventory-api builder 3/7] RUN wget -qO /tmp/opentelemetry-javaagent.jar     "https://github.com/open-telemetry/opentelemetry-java-instrumentation/releases/download/v2.34.0/opentelemetry-javaagent.jar"     && echo "da44154cea128257779c8a782b9651fd7c0c6aa177cd3810f9a867ac8509555d  /tmp/opentelemetry-javaagent.jar" | sha256sum -c -
+#25 CACHED
+
+#26 [orders-api builder 5/7] RUN mvn -B dependency:go-offline
+#26 CACHED
+
+#27 [inventory-api] exporting to image
+#27 exporting layers 0.0s done
+#27 exporting manifest sha256:bdbbd47837dae48664f4f419e7aba431680a50e8931b59e1eb980f0f8cf7e265 0.0s done
+#27 exporting config sha256:eb25da717585800880ec6a2eb9621d4f84092d15922825623aefc886a2925929
+#27 ...
+
+#28 [orders-api builder 6/7] COPY src ./src
+#28 DONE 0.1s
+
+#27 [inventory-api] exporting to image
+#27 exporting config sha256:eb25da717585800880ec6a2eb9621d4f84092d15922825623aefc886a2925929 done
+#27 exporting attestation manifest sha256:e220b5c99ff041256ab4c2616cae2f5f6b2325b49058ff03a7d366c493987dc9
+#27 exporting attestation manifest sha256:e220b5c99ff041256ab4c2616cae2f5f6b2325b49058ff03a7d366c493987dc9 0.1s done
+#27 exporting manifest list sha256:9cd51c8a66bd167bd30e5398405654c358e19d42f3243775ea27f2c34fb9227c 0.1s done
+#27 naming to docker.io/library/devops-observability-lab-inventory-api:latest
+#27 naming to docker.io/library/devops-observability-lab-inventory-api:latest 0.0s done
+#27 unpacking to docker.io/library/devops-observability-lab-inventory-api:latest 0.0s done
+#27 DONE 0.4s
+
+#29 [orders-api builder 7/7] RUN mvn -B clean package
+#29 ...
+
+#30 [inventory-api] resolving provenance for metadata file
+#30 DONE 0.0s
+
+#29 [orders-api builder 7/7] RUN mvn -B clean package
+#29 4.975 [INFO] Scanning for projects...
+#29 5.641 [INFO] 
+#29 5.641 [INFO] -------------------------< com.lab:orders-api >-------------------------
+#29 5.641 [INFO] Building orders-api 0.1.0
+#29 5.642 [INFO]   from pom.xml
+#29 5.642 [INFO] --------------------------------[ jar ]---------------------------------
+#29 7.336 [INFO] Downloading from central: https://repo.maven.apache.org/maven2/net/bytebuddy/byte-buddy/1.17.8/byte-buddy-1.17.8.pom
+#29 8.396 [INFO] Downloaded from central: https://repo.maven.apache.org/maven2/net/bytebuddy/byte-buddy/1.17.8/byte-buddy-1.17.8.pom (19 kB at 18 kB/s)
+#29 8.432 [INFO] Downloading from central: https://repo.maven.apache.org/maven2/net/bytebuddy/byte-buddy-parent/1.17.8/byte-buddy-parent-1.17.8.pom
+#29 8.513 [INFO] Downloaded from central: https://repo.maven.apache.org/maven2/net/bytebuddy/byte-buddy-parent/1.17.8/byte-buddy-parent-1.17.8.pom (66 kB at 804 kB/s)
+#29 8.595 [INFO] Downloading from central: https://repo.maven.apache.org/maven2/net/bytebuddy/byte-buddy-agent/1.17.8/byte-buddy-agent-1.17.8.pom
+#29 8.671 [INFO] Downloaded from central: https://repo.maven.apache.org/maven2/net/bytebuddy/byte-buddy-agent/1.17.8/byte-buddy-agent-1.17.8.pom (14 kB at 189 kB/s)
+#29 8.860 [INFO] Downloading from central: https://repo.maven.apache.org/maven2/org/slf4j/slf4j-api/2.0.18/slf4j-api-2.0.18.jar
+#29 8.987 [INFO] Downloaded from central: https://repo.maven.apache.org/maven2/org/slf4j/slf4j-api/2.0.18/slf4j-api-2.0.18.jar (70 kB at 555 kB/s)
+#29 8.992 [INFO] Downloading from central: https://repo.maven.apache.org/maven2/net/bytebuddy/byte-buddy/1.17.8/byte-buddy-1.17.8.jar
+#29 8.992 [INFO] Downloading from central: https://repo.maven.apache.org/maven2/net/bytebuddy/byte-buddy-agent/1.17.8/byte-buddy-agent-1.17.8.jar
+#29 9.444 [INFO] Downloaded from central: https://repo.maven.apache.org/maven2/net/bytebuddy/byte-buddy-agent/1.17.8/byte-buddy-agent-1.17.8.jar (367 kB at 811 kB/s)
+#29 10.22 [INFO] Downloaded from central: https://repo.maven.apache.org/maven2/net/bytebuddy/byte-buddy/1.17.8/byte-buddy-1.17.8.jar (9.0 MB at 7.3 MB/s)
+#29 10.25 [INFO] 
+#29 10.25 [INFO] --- clean:3.4.1:clean (default-clean) @ orders-api ---
+#29 10.42 [INFO] 
+#29 10.42 [INFO] --- resources:3.3.1:resources (default-resources) @ orders-api ---
+#29 10.69 [INFO] Copying 1 resource from src/main/resources to target/classes
+#29 10.73 [INFO] Copying 0 resource from src/main/resources to target/classes
+#29 10.74 [INFO] 
+#29 10.74 [INFO] --- compiler:3.14.1:compile (default-compile) @ orders-api ---
+#29 11.12 [INFO] Recompiling the module because of changed source code.
+#29 11.14 [INFO] Compiling 5 source files with javac [debug parameters release 21] to target/classes
+#29 13.66 [INFO] 
+#29 13.66 [INFO] --- resources:3.3.1:testResources (default-testResources) @ orders-api ---
+#29 13.69 [INFO] skip non existing resourceDirectory /build/src/test/resources
+#29 13.69 [INFO] 
+#29 13.69 [INFO] --- compiler:3.14.1:testCompile (default-testCompile) @ orders-api ---
+#29 13.72 [INFO] Recompiling the module because of changed dependency.
+#29 13.72 [INFO] Compiling 1 source file with javac [debug parameters release 21] to target/test-classes
+#29 14.93 [INFO] /build/src/test/java/com/lab/orders/OrdersApiApplicationTests.java: /build/src/test/java/com/lab/orders/OrdersApiApplicationTests.java uses unchecked or unsafe operations.
+#29 14.93 [INFO] /build/src/test/java/com/lab/orders/OrdersApiApplicationTests.java: Recompile with -Xlint:unchecked for details.
+#29 14.93 [INFO] 
+#29 14.93 [INFO] --- surefire:3.5.6:test (default-test) @ orders-api ---
+#29 15.73 [INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+#29 15.88 [INFO] Downloading from central: https://repo.maven.apache.org/maven2/org/apache/maven/surefire/surefire-junit-platform/3.5.6/surefire-junit-platform-3.5.6.pom
+#29 15.95 [INFO] Downloaded from central: https://repo.maven.apache.org/maven2/org/apache/maven/surefire/surefire-junit-platform/3.5.6/surefire-junit-platform-3.5.6.pom (5.2 kB at 71 kB/s)
+#29 15.96 [INFO] Downloading from central: https://repo.maven.apache.org/maven2/org/apache/maven/surefire/surefire-providers/3.5.6/surefire-providers-3.5.6.pom
+#29 16.02 [INFO] Downloaded from central: https://repo.maven.apache.org/maven2/org/apache/maven/surefire/surefire-providers/3.5.6/surefire-providers-3.5.6.pom (2.5 kB at 42 kB/s)
+#29 16.04 [INFO] Downloading from central: https://repo.maven.apache.org/maven2/org/apache/maven/surefire/common-java5/3.5.6/common-java5-3.5.6.pom
+#29 16.10 [INFO] Downloaded from central: https://repo.maven.apache.org/maven2/org/apache/maven/surefire/common-java5/3.5.6/common-java5-3.5.6.pom (3.1 kB at 50 kB/s)
+#29 16.12 [INFO] Downloading from central: https://repo.maven.apache.org/maven2/org/junit/platform/junit-platform-launcher/1.12.2/junit-platform-launcher-1.12.2.pom
+#29 16.19 [INFO] Downloaded from central: https://repo.maven.apache.org/maven2/org/junit/platform/junit-platform-launcher/1.12.2/junit-platform-launcher-1.12.2.pom (3.0 kB at 44 kB/s)
+#29 16.21 [INFO] Downloading from central: https://repo.maven.apache.org/maven2/org/apache/maven/surefire/surefire-junit-platform/3.5.6/surefire-junit-platform-3.5.6.jar
+#29 16.27 [INFO] Downloaded from central: https://repo.maven.apache.org/maven2/org/apache/maven/surefire/surefire-junit-platform/3.5.6/surefire-junit-platform-3.5.6.jar (35 kB at 612 kB/s)
+#29 16.27 [INFO] Downloading from central: https://repo.maven.apache.org/maven2/org/apache/maven/surefire/common-java5/3.5.6/common-java5-3.5.6.jar
+#29 16.28 [INFO] Downloading from central: https://repo.maven.apache.org/maven2/org/junit/platform/junit-platform-launcher/1.12.2/junit-platform-launcher-1.12.2.jar
+#29 16.34 [INFO] Downloaded from central: https://repo.maven.apache.org/maven2/org/apache/maven/surefire/common-java5/3.5.6/common-java5-3.5.6.jar (18 kB at 271 kB/s)
+#29 16.52 [INFO] Downloaded from central: https://repo.maven.apache.org/maven2/org/junit/platform/junit-platform-launcher/1.12.2/junit-platform-launcher-1.12.2.jar (208 kB at 847 kB/s)
+#29 16.58 [INFO] 
+#29 16.58 [INFO] -------------------------------------------------------
+#29 16.58 [INFO]  T E S T S
+#29 16.58 [INFO] -------------------------------------------------------
+#29 17.91 [INFO] Running com.lab.orders.OrdersApiApplicationTests
+#29 18.23 00:25:12.559 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [com.lab.orders.OrdersApiApplicationTests]: OrdersApiApplicationTests does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+#29 18.53 00:25:12.845 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration com.lab.orders.OrdersApiApplication for test class com.lab.orders.OrdersApiApplicationTests
+#29 19.43 {"@timestamp":"2026-11-30T00:25:13.752612244Z","@version":"1","message":"Starting OrdersApiApplicationTests using Java 21.0.7 with PID 57 (started by root in /build)","logger_name":"com.lab.orders.OrdersApiApplicationTests","thread_name":"main","level":"INFO","level_value":20000,"service_name":"orders-api"}
+#29 19.43 {"@timestamp":"2026-11-30T00:25:13.768172643Z","@version":"1","message":"No active profile set, falling back to 1 default profile: \"default\"","logger_name":"com.lab.orders.OrdersApiApplicationTests","thread_name":"main","level":"INFO","level_value":20000,"service_name":"orders-api"}
+#29 22.72 {"@timestamp":"2026-11-30T00:25:17.030037692Z","@version":"1","message":"Tomcat initialized with port 0 (http)","logger_name":"org.springframework.boot.web.embedded.tomcat.TomcatWebServer","thread_name":"main","level":"INFO","level_value":20000,"service_name":"orders-api"}
+#29 22.72 {"@timestamp":"2026-11-30T00:25:17.072365044Z","@version":"1","message":"Starting service [Tomcat]","logger_name":"org.apache.catalina.core.StandardService","thread_name":"main","level":"INFO","level_value":20000,"service_name":"orders-api"}
+#29 22.72 {"@timestamp":"2026-11-30T00:25:17.074502441Z","@version":"1","message":"Starting Servlet engine: [Apache Tomcat/10.1.55]","logger_name":"org.apache.catalina.core.StandardEngine","thread_name":"main","level":"INFO","level_value":20000,"service_name":"orders-api"}
+#29 22.92 {"@timestamp":"2026-11-30T00:25:17.209051588Z","@version":"1","message":"Initializing Spring embedded WebApplicationContext","logger_name":"org.apache.catalina.core.ContainerBase.[Tomcat].[localhost].[/]","thread_name":"main","level":"INFO","level_value":20000,"service_name":"orders-api"}
+#29 22.92 {"@timestamp":"2026-11-30T00:25:17.214334482Z","@version":"1","message":"Root WebApplicationContext: initialization completed in 3415 ms","logger_name":"org.springframework.boot.web.servlet.context.ServletWebServerApplicationContext","thread_name":"main","level":"INFO","level_value":20000,"service_name":"orders-api"}
+#29 24.83 {"@timestamp":"2026-11-30T00:25:19.10123473Z","@version":"1","message":"Exposing 2 endpoints beneath base path '/actuator'","logger_name":"org.springframework.boot.actuate.endpoint.web.EndpointLinksResolver","thread_name":"main","level":"INFO","level_value":20000,"service_name":"orders-api"}
+#29 24.93 {"@timestamp":"2026-11-30T00:25:19.249713261Z","@version":"1","message":"Tomcat started on port 42271 (http) with context path '/'","logger_name":"org.springframework.boot.web.embedded.tomcat.TomcatWebServer","thread_name":"main","level":"INFO","level_value":20000,"service_name":"orders-api"}
+#29 24.93 {"@timestamp":"2026-11-30T00:25:19.273858833Z","@version":"1","message":"Started OrdersApiApplicationTests in 6.126 seconds (process running for 8.187)","logger_name":"com.lab.orders.OrdersApiApplicationTests","thread_name":"main","level":"INFO","level_value":20000,"service_name":"orders-api"}
+#29 25.13 Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
+#29 25.63 OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+#29 25.63 WARNING: A Java agent has been loaded dynamically (/root/.m2/repository/net/bytebuddy/byte-buddy-agent/1.17.8/byte-buddy-agent-1.17.8.jar)
+#29 25.63 WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
+#29 25.63 WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
+#29 25.63 WARNING: Dynamic loading of agents will be disallowed by default in a future release
+#29 26.63 {"@timestamp":"2026-11-30T00:25:20.955290316Z","@version":"1","message":"Initializing Spring DispatcherServlet 'dispatcherServlet'","logger_name":"org.apache.catalina.core.ContainerBase.[Tomcat].[localhost].[/]","thread_name":"http-nio-auto-1-exec-1","level":"INFO","level_value":20000,"service_name":"orders-api"}
+#29 26.63 {"@timestamp":"2026-11-30T00:25:20.956325915Z","@version":"1","message":"Initializing Servlet 'dispatcherServlet'","logger_name":"org.springframework.web.servlet.DispatcherServlet","thread_name":"http-nio-auto-1-exec-1","level":"INFO","level_value":20000,"service_name":"orders-api"}
+#29 26.63 {"@timestamp":"2026-11-30T00:25:20.959581911Z","@version":"1","message":"Completed initialization in 2 ms","logger_name":"org.springframework.web.servlet.DispatcherServlet","thread_name":"http-nio-auto-1-exec-1","level":"INFO","level_value":20000,"service_name":"orders-api"}
+#29 26.98 {"@timestamp":"2026-11-30T00:25:21.31157851Z","@version":"1","message":"Pedido nao encontrado: id=9999","logger_name":"com.lab.orders.controller.OrderController","thread_name":"http-nio-auto-1-exec-2","level":"WARN","level_value":30000,"service_name":"orders-api"}
+#29 26.98 {"@timestamp":"2026-11-30T00:25:21.333126785Z","@version":"1","message":"HTTP GET /pedidos/{id} completed with status 404 in 30 ms","logger_name":"com.lab.orders.config.RequestLoggingFilter","thread_name":"http-nio-auto-1-exec-2","level":"INFO","level_value":20000,"duration_ms":"30","route":"/pedidos/{id}","method":"GET","status":"404","service_name":"orders-api"}
+#29 27.04 {"@timestamp":"2026-11-30T00:25:21.366688847Z","@version":"1","message":"Pedido consultado com sucesso: id=1001, status=PAGO","logger_name":"com.lab.orders.controller.OrderController","thread_name":"http-nio-auto-1-exec-3","level":"INFO","level_value":20000,"service_name":"orders-api"}
+#29 27.04 {"@timestamp":"2026-11-30T00:25:21.374704138Z","@version":"1","message":"HTTP GET /pedidos/{id} completed with status 200 in 9 ms","logger_name":"com.lab.orders.config.RequestLoggingFilter","thread_name":"http-nio-auto-1-exec-3","level":"INFO","level_value":20000,"duration_ms":"9","route":"/pedidos/{id}","method":"GET","status":"200","service_name":"orders-api"}
+#29 27.21 {"@timestamp":"2026-11-30T00:25:21.50488439Z","@version":"1","message":"Pedido consultado com sucesso: id=1001, status=PAGO","logger_name":"com.lab.orders.controller.OrderController","thread_name":"http-nio-auto-1-exec-5","level":"INFO","level_value":20000,"service_name":"orders-api"}
+#29 27.21 {"@timestamp":"2026-11-30T00:25:21.507656186Z","@version":"1","message":"HTTP GET /pedidos/{id} completed with status 200 in 3 ms","logger_name":"com.lab.orders.config.RequestLoggingFilter","thread_name":"http-nio-auto-1-exec-5","level":"INFO","level_value":20000,"duration_ms":"3","route":"/pedidos/{id}","method":"GET","status":"200","service_name":"orders-api"}
+#29 27.24 {"@timestamp":"2026-11-30T00:25:21.599716681Z","@version":"1","message":"Pedido nao encontrado ao consultar disponibilidade: id=9999","logger_name":"com.lab.orders.controller.OrderController","thread_name":"http-nio-auto-1-exec-6","level":"WARN","level_value":30000,"service_name":"orders-api"}
+#29 27.24 {"@timestamp":"2026-11-30T00:25:21.602817178Z","@version":"1","message":"HTTP GET /pedidos/{id}/disponibilidade completed with status 404 in 11 ms","logger_name":"com.lab.orders.config.RequestLoggingFilter","thread_name":"http-nio-auto-1-exec-6","level":"INFO","level_value":20000,"duration_ms":"11","route":"/pedidos/{id}/disponibilidade","method":"GET","status":"404","service_name":"orders-api"}
+#29 27.29 {"@timestamp":"2026-11-30T00:25:21.634224242Z","@version":"1","message":"[LAB-ONLY] Simulacao de erro HTTP 500 acionada intencionalmente","logger_name":"com.lab.orders.controller.SimulationController","thread_name":"http-nio-auto-1-exec-7","level":"ERROR","level_value":40000,"service_name":"orders-api"}
+#29 27.29 {"@timestamp":"2026-11-30T00:25:21.641228934Z","@version":"1","message":"HTTP GET /simulacao/erro completed with status 500 in 8 ms","logger_name":"com.lab.orders.config.RequestLoggingFilter","thread_name":"http-nio-auto-1-exec-7","level":"INFO","level_value":20000,"duration_ms":"8","route":"/simulacao/erro","method":"GET","status":"500","service_name":"orders-api"}
+#29 27.35 [INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 9.405 s -- in com.lab.orders.OrdersApiApplicationTests
+#29 27.75 [INFO] 
+#29 27.75 [INFO] Results:
+#29 27.75 [INFO] 
+#29 27.75 [INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0
+#29 27.75 [INFO] 
+#29 27.76 [INFO] 
+#29 27.76 [INFO] --- jar:3.4.2:jar (default-jar) @ orders-api ---
+#29 28.28 [INFO] Building jar: /build/target/orders-api.jar
+#29 28.35 [INFO] 
+#29 28.35 [INFO] --- spring-boot:3.5.16:repackage (repackage) @ orders-api ---
+#29 28.98 [INFO] Replacing main artifact /build/target/orders-api.jar with repackaged archive, adding nested dependencies in BOOT-INF/.
+#29 28.98 [INFO] The original artifact has been renamed to /build/target/orders-api.jar.original
+#29 28.98 [INFO] ------------------------------------------------------------------------
+#29 28.98 [INFO] BUILD SUCCESS
+#29 28.99 [INFO] ------------------------------------------------------------------------
+#29 28.99 [INFO] Total time:  24.076 s
+#29 28.99 [INFO] Finished at: 2026-11-30T00:25:23Z
+#29 28.99 [INFO] ------------------------------------------------------------------------
+#29 DONE 29.1s
+
+#17 [orders-api runtime 2/6] WORKDIR /app
+#17 CACHED
+
+#15 [orders-api runtime 3/6] RUN addgroup -S appgroup && adduser -S appuser -G appgroup
+#15 CACHED
+
+#31 [orders-api runtime 4/6] COPY --from=builder /build/target/orders-api.jar /app/app.jar
+#31 DONE 0.3s
+
+#32 [orders-api runtime 5/6] COPY --from=builder /tmp/opentelemetry-javaagent.jar /app/opentelemetry-javaagent.jar
+#32 DONE 0.2s
+
+#33 [orders-api runtime 6/6] RUN chown appuser:appgroup /app/app.jar /app/opentelemetry-javaagent.jar
+#33 DONE 0.7s
+
+#34 [orders-api] exporting to image
+#34 exporting layers
+#34 exporting layers 5.8s done
+#34 exporting manifest sha256:c2f6714c58733ea1bd0a4dda96e1e8fcc73ba3e4afa2122ef78cedd134ba5f05 0.0s done
+#34 exporting config sha256:23a1d7594f8325616deda14fa76df7d2ca6924641e2ebf29730868b608f065d8 0.0s done
+#34 exporting attestation manifest sha256:e909dcfa897c3738aa4a81e01f597bf96e96d95f44a4f3d64c13dc16e0628262
+#34 exporting attestation manifest sha256:e909dcfa897c3738aa4a81e01f597bf96e96d95f44a4f3d64c13dc16e0628262 0.0s done
+#34 exporting manifest list sha256:959c00c9864660e803a4e634bd09f112de7f9fd3d90c52150cbcb9f68f9ece15 0.0s done
+#34 naming to docker.io/library/devops-observability-lab-orders-api:latest done
+#34 unpacking to docker.io/library/devops-observability-lab-orders-api:latest
+#34 unpacking to docker.io/library/devops-observability-lab-orders-api:latest 1.4s done
+#34 DONE 7.5s
+
+#35 [orders-api] resolving provenance for metadata file
+#35 DONE 0.0s
+ Image devops-observability-lab-inventory-api Built 
+ Image devops-observability-lab-orders-api Built 
+ Container inventory-api Running 
+ Container orders-api Recreate 
+ Container orders-api Recreated 
+ Container inventory-api Waiting 
+ Container inventory-api Healthy 
+ Container orders-api Starting 
+ Container orders-api Started
+docker :  Container grafana Restarting 
+At line:8 char:10
++ $log += (docker compose restart grafana 2>&1 | Out-String).Trim()
++          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ( Container grafana Restarting :String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+ Container grafana Started
+
+=== 2. PowerShell Syntax Check ===
+check-environment.ps1: syntax_errors=0
+reveal-incident.ps1: syntax_errors=0
+start-incident.ps1: syntax_errors=0
+stop-incident.ps1: syntax_errors=0
+
+=== 3. check-environment.ps1 ===
+
+
+=== 4. No-traffic SLI check (PromQL) ===
+sli:orders_api:success_ratio:1m (sem trafego): results=1
+
+=== 5. docker stats --no-stream ===
+CONTAINER ID   NAME                CPU %     MEM USAGE / LIMIT     MEM %     NET I/O           BLOCK I/O         PIDS
+47d6e0bcb606   orders-api          0.76%     296.2MiB / 9.627GiB   3.00%     7.24kB / 90.6kB   0B / 32.8kB       49
+9f80704b333e   prometheus          0.47%     53.44MiB / 9.627GiB   0.54%     23.4MB / 751kB    0B / 1.76MB       13
+1079fb2ed142   alertmanager        0.12%     13.24MiB / 9.627GiB   0.13%     53.4kB / 16.2kB   0B / 0B           13
+d45e6899d392   inventory-api       1.56%     278.3MiB / 9.627GiB   2.82%     132kB / 5.7MB     0B / 381kB        48
+d605e3f25a63   blackbox-exporter   0.00%     17.8MiB / 9.627GiB    0.18%     292kB / 793kB     512kB / 0B        13
+ed9cf6a694e3   loki                0.74%     79.19MiB / 9.627GiB   0.80%     2.16MB / 60.4MB   32.8kB / 5.71MB   15
+099358f931ef   tempo               1.02%     178.5MiB / 9.627GiB   1.81%     811kB / 106kB     106kB / 25.3MB    16
+56561298d67f   alloy               0.99%     60.01MiB / 9.627GiB   0.61%     2.31MB / 1.74MB   0B / 1.16MB       13
+2952d3d511eb   grafana             1.40%     251.8MiB / 9.627GiB   2.55%     206kB / 41.3kB    328kB / 459kB     140

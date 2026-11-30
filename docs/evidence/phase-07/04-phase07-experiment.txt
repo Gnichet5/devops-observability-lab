@@ -1,0 +1,113 @@
+﻿=== 1. docker compose ps ===
+NAME                IMAGE                                    COMMAND                  SERVICE             CREATED          STATUS                        PORTS
+alertmanager        prom/alertmanager:v0.35.1                "/bin/alertmanager -…"   alertmanager        2 minutes ago    Up 2 minutes (healthy)        127.0.0.1:9093->9093/tcp
+alloy               grafana/alloy:v1.22.0                    "/bin/alloy run --se…"   alloy               32 minutes ago   Up 11 minutes (healthy)       127.0.0.1:12345->12345/tcp
+blackbox-exporter   prom/blackbox-exporter:v0.29.1           "/bin/blackbox_expor…"   blackbox-exporter   2 minutes ago    Up 2 minutes (healthy)        9115/tcp
+grafana             grafana/grafana:13.2.7                   "/run.sh"                grafana             50 minutes ago   Up 53 seconds (healthy)       127.0.0.1:3000->3000/tcp
+inventory-api       devops-observability-lab-inventory-api   "java -javaagent:/ap…"   inventory-api       2 minutes ago    Up 2 minutes (healthy)        8081/tcp
+loki                grafana/loki:3.7.11                      "/usr/bin/loki -conf…"   loki                16 minutes ago   Up 16 minutes                 3100/tcp
+orders-api          devops-observability-lab-orders-api      "java -javaagent:/ap…"   orders-api          2 minutes ago    Up About a minute (healthy)   127.0.0.1:8080->8080/tcp
+prometheus          prom/prometheus:v3.16.0                  "/bin/prometheus --c…"   prometheus          2 minutes ago    Up 53 seconds (healthy)       127.0.0.1:9090->9090/tcp
+tempo               grafana/tempo:3.1.1                      "/tempo -config.file…"   tempo               16 minutes ago   Up 10 minutes
+
+=== 2. Prometheus Targets (orders-api, inventory-api, blackbox) ===
+Job=blackbox-exporter | Instance=blackbox-exporter:9115 | Health=up | LastScrapeDuration=0.0091774
+Job=blackbox-orders-api | Instance=http://orders-api:8080/pedidos/1001 | Health=up | LastScrapeDuration=0.0260518
+Job=inventory-api | Instance=inventory-api:8081 | Health=up | LastScrapeDuration=0.0160865
+Job=orders-api | Instance=orders-api:8080 | Health=up | LastScrapeDuration=0.0117691
+
+=== 3. Grafana Reliability Dashboard Check ===
+Dashboard: Orders API â Reliability & SLO (uid=orders-api-reliability)
+
+=== 4. k6 Warmup (20s @ 5 req/s) ===
+Scenario=warmup | Start=2026-11-29T21:12:18-03:00 | End=2026-11-29T21:12:57-03:00
+█ THRESHOLDS 
+    http_req_duration
+    http_req_failed
+    transport_errors
+    checks_total.......: 202     10.096985/s
+    checks_succeeded...: 100.00% 202 out of 202
+    checks_failed......: 0.00%   0 out of 202
+    transport_errors...............: 0      0/s
+    http_req_duration..............: avg=18.21ms min=3.73ms med=5.95ms max=876.7ms  p(90)=19.43ms p(95)=24.46ms
+    http_req_failed................: 0.00%  0 out of 101
+    http_reqs......................: 101    5.048493/s
+
+=== 5. k6 Baseline (45s @ 5 req/s) ===
+Scenario=baseline | Start=2026-11-29T21:12:57-03:00 | End=2026-11-29T21:13:45-03:00
+█ THRESHOLDS 
+    http_req_duration
+    http_req_failed
+    transport_errors
+    checks_total.......: 452     10.042915/s
+    checks_succeeded...: 100.00% 452 out of 452
+    checks_failed......: 0.00%   0 out of 452
+    transport_errors...............: 0     0/s
+    http_req_duration..............: avg=6.49ms min=2.89ms med=4.24ms max=30.79ms p(90)=15.6ms  p(95)=17.64ms
+    http_req_failed................: 0.00% 0 out of 226
+    http_reqs......................: 226   5.021458/s
+Baseline Success SLI: {"metric":{"__name__":"sli:orders_api:success_ratio:1m"},"value":[1795997630.345,"1"]}
+Baseline Latency <=500ms SLI: {"metric":{"__name__":"sli:orders_api:latency_le_500ms_ratio:1m"},"value":[1795997630.401,"1"]}
+Baseline Burn Rate (5m): {"metric":{"__name__":"sli:orders_api:burn_rate:5m"},"value":[1795997630.405,"0"]}
+
+=== 6. k6 Degradacao (60s @ 5 req/s) ===
+Scenario=degradacao | Start=2026-11-29T21:13:50-03:00 | End=2026-11-29T21:14:54-03:00
+█ THRESHOLDS 
+    transport_errors
+    checks_total.......: 598    9.642098/s
+    checks_succeeded...: 85.28% 510 out of 598
+    checks_failed......: 14.71% 88 out of 598
+    transport_errors...............: 0      0/s
+    http_req_duration..............: avg=625.89ms min=9.9ms   med=17.94ms max=2.04s p(90)=2.01s p(95)=2.01s
+    http_req_failed................: 29.43% 88 out of 299
+    http_reqs......................: 299    4.821049/s
+    dropped_iterations.............: 2      0.032248/s
+Degradacao Success SLI: {"metric":{"__name__":"sli:orders_api:success_ratio:1m"},"value":[1795997700.905,"0.7127272727272727"]}
+Degradacao Latency <=500ms SLI: {"metric":{"__name__":"sli:orders_api:latency_le_500ms_ratio:1m"},"value":[1795997700.909,"0.6945454545454546"]}
+Degradacao Burn Rate (5m): {"metric":{"__name__":"sli:orders_api:burn_rate:5m"},"value":[1795997700.914,"130.8551715032279"]}
+Prometheus Alerts (during/after degradacao):
+  Alert=OrdersApiHighErrorRate | State=firing | Value=2.8727272727272724e-01
+  Alert=OrdersApiHighLatency | State=firing | Value=6.945454545454546e-01
+  Alert=OrdersApiHighErrorBudgetBurn | State=firing | Value=1.308551715032279e+02
+Alertmanager /api/v2/alerts received: count=3
+  AM Alert=OrdersApiHighErrorRate | Status=active | StartsAt=2026-11-30T00:14:35.011Z
+  AM Alert=OrdersApiHighLatency | Status=active | StartsAt=2026-11-30T00:14:40.011Z
+  AM Alert=OrdersApiHighErrorBudgetBurn | Status=active | StartsAt=2026-11-30T00:14:35.011Z
+
+=== 7. k6 Recuperacao (75s @ 5 req/s) ===
+Scenario=recuperacao | Start=2026-11-29T21:15:12-03:00 | End=2026-11-29T21:16:30-03:00
+█ THRESHOLDS 
+    http_req_duration
+    http_req_failed
+    transport_errors
+    checks_total.......: 752     10.026037/s
+    checks_succeeded...: 100.00% 752 out of 752
+    checks_failed......: 0.00%   0 out of 752
+    transport_errors...............: 0     0/s
+    http_req_duration..............: avg=5.83ms min=1.99ms med=4.02ms max=43.91ms p(90)=12.81ms p(95)=14.51ms
+    http_req_failed................: 0.00% 0 out of 376
+    http_reqs......................: 376   5.013019/s
+Recuperacao Success SLI: {"metric":{"__name__":"sli:orders_api:success_ratio:1m"},"value":[1795997800.572,"1"]}
+Recuperacao Latency <=500ms SLI: {"metric":{"__name__":"sli:orders_api:latency_le_500ms_ratio:1m"},"value":[1795997800.575,"1"]}
+Prometheus Alerts after recovery: count=1
+
+=== 8. Controlled Inventory API Interruption ===
+Stopping inventory-api (2026-11-29T21:16:40-03:00)
+orders-api /disponibilidade while inventory-api down: HTTP 504
+up{job='inventory-api'}: {"metric":{"__name__":"up","instance":"inventory-api:8081","job":"inventory-api"},"value":[1795997825.033,"0"]}
+  Alert=InventoryApiDown | State=firing
+  Alert=OrdersApiHighErrorBudgetBurn | State=firing
+Starting inventory-api (2026-11-29T21:17:05-03:00)
+orders-api /disponibilidade after recovery: HTTP 200
+
+=== 9. Final docker stats --no-stream ===
+CONTAINER ID   NAME                CPU %     MEM USAGE / LIMIT     MEM %     NET I/O           BLOCK I/O         PIDS
+9f80704b333e   prometheus          0.87%     49.02MiB / 9.627GiB   0.50%     8.98MB / 249kB    0B / 725kB        13
+f2ca210584dd   orders-api          1.94%     307.7MiB / 9.627GiB   3.12%     630kB / 6.74MB    0B / 418kB        54
+1079fb2ed142   alertmanager        0.11%     12.3MiB / 9.627GiB    0.12%     18kB / 7.31kB     0B / 0B           13
+d45e6899d392   inventory-api       0.19%     272.7MiB / 9.627GiB   2.77%     4.42kB / 75kB     0B / 32.8kB       49
+d605e3f25a63   blackbox-exporter   0.04%     17.07MiB / 9.627GiB   0.17%     123kB / 328kB     0B / 0B           13
+ed9cf6a694e3   loki                0.87%     129.2MiB / 9.627GiB   1.31%     1.71MB / 37.4MB   28.7kB / 3.53MB   14
+099358f931ef   tempo               0.69%     132.5MiB / 9.627GiB   1.34%     513kB / 67.5kB    94.2kB / 15.4MB   15
+56561298d67f   alloy               0.81%     72.43MiB / 9.627GiB   0.73%     1.75MB / 1.21MB   0B / 758kB        13
+2952d3d511eb   grafana             1.23%     518.7MiB / 9.627GiB   5.26%     27.4MB / 2.43MB   2.67MB / 885kB    147

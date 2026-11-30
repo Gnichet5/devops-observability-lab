@@ -1,0 +1,40 @@
+﻿Detection Timestamp: 2026-11-29T21:28:53-03:00
+
+=== 1. Alertmanager /api/v2/alerts ===
+Active alerts in Alertmanager: 2
+  Alert=OrdersApiHighErrorRate | Severity=critical | Service=orders-api | State=active | StartsAt=2026-11-30T00:28:20.011Z
+  Alert=OrdersApiHighErrorBudgetBurn | Severity=critical | Service=orders-api | State=active | StartsAt=2026-11-30T00:28:15.011Z
+
+=== 2. Prometheus /api/v1/alerts ===
+  Alert=OrdersApiHighErrorRate | State=firing | Value=3.548387096774194e-01
+  Alert=OrdersApiHighErrorBudgetBurn | State=firing | Value=3.4682080924855495e+02
+
+=== 3. SLIs, Burn Rate, Up & Blackbox ===
+Success SLI (1m): {"metric":{"__name__":"sli:orders_api:success_ratio:1m"},"value":[1795998534.031,"0.6451612903225807"]}
+Latency <=500ms SLI (1m): {"metric":{"__name__":"sli:orders_api:latency_le_500ms_ratio:1m"},"value":[1795998534.080,"1"]}
+Burn Rate (5m): {"metric":{"__name__":"sli:orders_api:burn_rate:5m"},"value":[1795998534.087,"346.82080924855495"]}
+up (services): [{"metric":{"__name__":"up","instance":"orders-api:8080","job":"orders-api"},"value":[1795998534.092,"1"]},{"metric":{"__name__":"up","instance":"inventory-api:8081","job":"inventory-api"},"value":[1795998534.092,"1"]}]
+Blackbox probe_success: {"metric":{"__name__":"probe_success","instance":"http://orders-api:8080/pedidos/1001","job":"blackbox-orders-api"},"value":[1795998534.097,"1"]}
+
+=== 4. PromQL by Endpoint & Status ===
+RPS by uri,status: [{"metric":{"status":"200","uri":"/pedidos/{id}"},"value":[1795998534.102,"1.6727272727272726"]},{"metric":{"status":"502","uri":"/pedidos/{id}/disponibilidade"},"value":[1795998534.102,"1.6181818181818182"]},{"metric":{"status":"200","uri":"/pedidos/{id}/disponibilidade"},"value":[1795998534.102,"1.2363636363636363"]}]
+p95 by uri: [{"metric":{"uri":"/pedidos/{id}"},"value":[1795998534.106,"0.007969176699999997"]},{"metric":{"uri":"/pedidos/{id}/disponibilidade"},"value":[1795998534.106,"0.04267005114999999"]}]
+
+=== 5. Loki Logs (WARN / ERROR last 3m) ===
+{"results":{"A":{"status":200,"frames":[{"schema":{"refId":"A","meta":{"typeVersion":"0 0","custom":"@{frameType=LabeledTimeValues}","stats":"              ","executedQueryString":"Expr: {service_name=~\"orders-api|inventory-api\", level=~\"WARN|ERROR\"}"},"fields":["@{name=labels; type=other; typeInfo=}","@{name=Time; type=time; typeInfo=}","@{name=Line; type=string; typeInfo=}","@{name=tsNs; type=string; typeInfo=}","@{name=labelTypes; type=other; typeInfo=; config=}","@{name=id; type=string; typeInfo=}"]},"data":{"values":["                                                                                                   ","1795998533050 1795998532831 1795998532613 1795998532393 1795998531490 1795998531053 1795998530835 1795998530399 1795998530180 1795998529744 1795998528218 1795998527335 1795998527116 1795998526659 1795998526430 1795998526189 1795998525970 1795998525752 1795998524414 1795998524173 1795998522787 1795998522340 1795998521218 1795998520753 1795998520518 1795998520299 1795998520056 1795998519002 1795998518735 1795998518398 1795998518128 1795998516497 1795998516259 1795998515559 1795998514019 1795998513787 1795998513570 1795998513340 1795998512677 1795998512442 1795998511747 1795998511038 1795998510600 1795998510384 1795998509730 1795998509079 1795998508413 1795998507967 1795998507735 1795998507500 1795998533054 1795998532835 1795998532618 1795998532397 1795998531499 1795998531058 1795998530841 1795998530402 1795998530184 1795998529748 1795998528222 1795998527340 1795998527121 1795998526673 1795998526433 1795998526194 1795998525976 1795998525756 1795998524420 1795998524186 1795998522800 1795998522345 1795998521224 1795998520761 1795998520525 1795998520305 1795998520077 1795998519011 1795998518766 1795998518408 1795998518147 1795998516507 1795998516267 179
+
+=== 6. Tempo TraceQL Search (last 3m) ===
+TraceQL { duration > 1s } -> count=1
+  traceID=a9d7c83df45a623f96cd8157f4380d24 | rootService=orders-api | rootTraceName=GET /pedidos/{id} | durationMs=1086
+TraceQL { status = error } -> count=5
+  traceID=2c22a6a161a0cf1e5b30cc09e3deaa9a | rootService=orders-api | rootTraceName=GET /pedidos/{id}/disponibilidade | durationMs=26
+  traceID=2b0d391c32b2c6efcec74aed4b641295 | rootService=orders-api | rootTraceName=GET /pedidos/{id}/disponibilidade | durationMs=34
+  traceID=2a643b231a147b0661b1ff61887f5a1b | rootService=orders-api | rootTraceName=GET /pedidos/{id}/disponibilidade | durationMs=95
+  traceID=d564650cb39028224b8be0505992dd3 | rootService=orders-api | rootTraceName=GET /pedidos/{id}/disponibilidade | durationMs=79
+  traceID=65f570fc1dc6223d6188be9115a44d7 | rootService=orders-api | rootTraceName=GET /pedidos/{id}/disponibilidade | durationMs=88
+TraceQL { resource.service.name = "orders-api" && span.http.route = "/pedidos/{id}/disponibilidade" } -> count=5
+  traceID=1f7f030c5c652b3a2cd85b6d6b31d57c | rootService=orders-api | rootTraceName=GET /pedidos/{id}/disponibilidade | durationMs=65
+  traceID=250fddff4827f4907f71f87dc2470f0b | rootService=orders-api | rootTraceName=GET /pedidos/{id}/disponibilidade | durationMs=29
+  traceID=7c495b17ebd04229dcaf42e0dafddb37 | rootService=orders-api | rootTraceName=GET /pedidos/{id}/disponibilidade | durationMs=46
+  traceID=40a2def35d4480ac4151ec7e2a7cab89 | rootService=orders-api | rootTraceName=GET /pedidos/{id}/disponibilidade | durationMs=87
+  traceID=262f1b69c140edcff039019ae9014a2d | rootService=orders-api | rootTraceName=GET /pedidos/{id}/disponibilidade | durationMs=27

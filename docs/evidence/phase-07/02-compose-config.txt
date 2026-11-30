@@ -1,0 +1,321 @@
+﻿name: devops-observability-lab
+services:
+  alertmanager:
+    container_name: alertmanager
+    command:
+      - --config.file=/etc/alertmanager/alertmanager.yml
+      - --storage.path=/alertmanager
+    image: prom/alertmanager:v0.35.1
+    networks:
+      observability-net: null
+    volumes:
+      - type: bind
+        source: C:\Users\guipe\OneDrive\Documents\devops-observability-lab\monitoring\alertmanager\alertmanager.yml
+        target: /etc/alertmanager/alertmanager.yml
+        read_only: true
+        bind: {}
+      - type: volume
+        source: alertmanager-data
+        target: /alertmanager
+        volume: {}
+    healthcheck:
+      test:
+        - CMD
+        - wget
+        - -q
+        - --spider
+        - http://127.0.0.1:9093/-/healthy
+      timeout: 5s
+      interval: 15s
+      retries: 5
+      start_period: 10s
+    ports:
+      - mode: ingress
+        host_ip: 127.0.0.1
+        target: 9093
+        published: "9093"
+        protocol: tcp
+  alloy:
+    container_name: alloy
+    command:
+      - run
+      - --server.http.listen-addr=0.0.0.0:12345
+      - --storage.path=/var/lib/alloy/data
+      - /etc/alloy/config.alloy
+    image: grafana/alloy:v1.22.0
+    networks:
+      observability-net: null
+    volumes:
+      - type: bind
+        source: C:\Users\guipe\OneDrive\Documents\devops-observability-lab\logging\alloy\config.alloy
+        target: /etc/alloy/config.alloy
+        read_only: true
+        bind: {}
+      - type: volume
+        source: alloy-data
+        target: /var/lib/alloy/data
+        volume: {}
+      - type: bind
+        source: /var/run/docker.sock
+        target: /var/run/docker.sock
+        read_only: true
+        bind: {}
+    depends_on:
+      inventory-api:
+        condition: service_healthy
+        required: true
+      loki:
+        condition: service_started
+        required: true
+      orders-api:
+        condition: service_healthy
+        required: true
+      tempo:
+        condition: service_started
+        required: true
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - bash -c 'exec 3<>/dev/tcp/127.0.0.1/12345'
+      timeout: 5s
+      interval: 15s
+      retries: 5
+      start_period: 15s
+    ports:
+      - mode: ingress
+        host_ip: 127.0.0.1
+        target: 12345
+        published: "12345"
+        protocol: tcp
+  blackbox-exporter:
+    container_name: blackbox-exporter
+    command:
+      - --config.file=/etc/blackbox_exporter/config.yml
+    image: prom/blackbox-exporter:v0.29.1
+    networks:
+      observability-net: null
+    volumes:
+      - type: bind
+        source: C:\Users\guipe\OneDrive\Documents\devops-observability-lab\monitoring\blackbox\blackbox.yml
+        target: /etc/blackbox_exporter/config.yml
+        read_only: true
+        bind: {}
+    healthcheck:
+      test:
+        - CMD
+        - wget
+        - -q
+        - --spider
+        - http://127.0.0.1:9115/metrics
+      timeout: 5s
+      interval: 15s
+      retries: 5
+      start_period: 10s
+  grafana:
+    container_name: grafana
+    environment:
+      GF_AUTH_ANONYMOUS_ENABLED: "false"
+      GF_SECURITY_ADMIN_PASSWORD: lab-admin-change-me
+      GF_SECURITY_ADMIN_USER: admin
+      GF_USERS_ALLOW_SIGN_UP: "false"
+    image: grafana/grafana:13.2.7
+    networks:
+      observability-net: null
+    volumes:
+      - type: volume
+        source: grafana-data
+        target: /var/lib/grafana
+        volume: {}
+      - type: bind
+        source: C:\Users\guipe\OneDrive\Documents\devops-observability-lab\monitoring\grafana\provisioning
+        target: /etc/grafana/provisioning
+        read_only: true
+        bind: {}
+      - type: bind
+        source: C:\Users\guipe\OneDrive\Documents\devops-observability-lab\monitoring\grafana\dashboards
+        target: /var/lib/grafana/dashboards
+        read_only: true
+        bind: {}
+    depends_on:
+      prometheus:
+        condition: service_healthy
+        required: true
+    healthcheck:
+      test:
+        - CMD
+        - wget
+        - -q
+        - --spider
+        - http://127.0.0.1:3000/api/health
+      timeout: 5s
+      interval: 15s
+      retries: 5
+      start_period: 20s
+    ports:
+      - mode: ingress
+        host_ip: 127.0.0.1
+        target: 3000
+        published: "3000"
+        protocol: tcp
+  inventory-api:
+    container_name: inventory-api
+    environment:
+      INVENTORY_DELAY_MS: "2000"
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://alloy:4318
+      OTEL_EXPORTER_OTLP_PROTOCOL: http/protobuf
+      OTEL_LOGS_EXPORTER: none
+      OTEL_METRICS_EXPORTER: none
+      OTEL_PROPAGATORS: tracecontext,baggage
+      OTEL_SERVICE_NAME: inventory-api
+      OTEL_TRACES_EXPORTER: otlp
+      OTEL_TRACES_SAMPLER: always_on
+      SERVER_PORT: "8081"
+      SPRING_APPLICATION_NAME: inventory-api
+    networks:
+      observability-net: null
+    build:
+      context: C:\Users\guipe\OneDrive\Documents\devops-observability-lab\services\inventory-api
+      dockerfile: Dockerfile
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - wget -qO- http://127.0.0.1:8081/actuator/health | grep -q '"UP"'
+      timeout: 5s
+      interval: 15s
+      retries: 5
+      start_period: 20s
+  loki:
+    container_name: loki
+    command:
+      - -config.file=/etc/loki/loki-config.yaml
+    image: grafana/loki:3.7.11
+    networks:
+      observability-net: null
+    volumes:
+      - type: bind
+        source: C:\Users\guipe\OneDrive\Documents\devops-observability-lab\logging\loki\loki-config.yaml
+        target: /etc/loki/loki-config.yaml
+        read_only: true
+        bind: {}
+      - type: volume
+        source: loki-data
+        target: /loki
+        volume: {}
+  orders-api:
+    container_name: orders-api
+    environment:
+      INVENTORY_API_BASE_URL: http://inventory-api:8081
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://alloy:4318
+      OTEL_EXPORTER_OTLP_PROTOCOL: http/protobuf
+      OTEL_LOGS_EXPORTER: none
+      OTEL_METRICS_EXPORTER: none
+      OTEL_PROPAGATORS: tracecontext,baggage
+      OTEL_SERVICE_NAME: orders-api
+      OTEL_TRACES_EXPORTER: otlp
+      OTEL_TRACES_SAMPLER: always_on
+      SERVER_PORT: "8080"
+      SIMULATION_DELAY_MS: "2000"
+      SPRING_APPLICATION_NAME: orders-api
+    networks:
+      observability-net: null
+    build:
+      context: C:\Users\guipe\OneDrive\Documents\devops-observability-lab\app
+      dockerfile: Dockerfile
+    depends_on:
+      inventory-api:
+        condition: service_healthy
+        required: true
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - wget -qO- http://127.0.0.1:8080/actuator/health | grep -q '"UP"'
+      timeout: 5s
+      interval: 15s
+      retries: 5
+      start_period: 20s
+    ports:
+      - mode: ingress
+        host_ip: 127.0.0.1
+        target: 8080
+        published: "8080"
+        protocol: tcp
+  prometheus:
+    container_name: prometheus
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --storage.tsdb.retention.time=7d
+      - --storage.tsdb.retention.size=1GB
+    image: prom/prometheus:v3.16.0
+    networks:
+      observability-net: null
+    volumes:
+      - type: bind
+        source: C:\Users\guipe\OneDrive\Documents\devops-observability-lab\monitoring\prometheus\prometheus.yml
+        target: /etc/prometheus/prometheus.yml
+        read_only: true
+        bind: {}
+      - type: bind
+        source: C:\Users\guipe\OneDrive\Documents\devops-observability-lab\monitoring\prometheus\rules
+        target: /etc/prometheus/rules
+        read_only: true
+        bind: {}
+      - type: volume
+        source: prometheus-data
+        target: /prometheus
+        volume: {}
+    depends_on:
+      orders-api:
+        condition: service_healthy
+        required: true
+    healthcheck:
+      test:
+        - CMD
+        - wget
+        - -q
+        - --spider
+        - http://127.0.0.1:9090/-/healthy
+      timeout: 5s
+      interval: 15s
+      retries: 5
+      start_period: 15s
+    ports:
+      - mode: ingress
+        host_ip: 127.0.0.1
+        target: 9090
+        published: "9090"
+        protocol: tcp
+  tempo:
+    container_name: tempo
+    command:
+      - -config.file=/etc/tempo/tempo-config.yaml
+    image: grafana/tempo:3.1.1
+    networks:
+      observability-net: null
+    volumes:
+      - type: bind
+        source: C:\Users\guipe\OneDrive\Documents\devops-observability-lab\tracing\tempo\tempo-config.yaml
+        target: /etc/tempo/tempo-config.yaml
+        read_only: true
+        bind: {}
+      - type: volume
+        source: tempo-data
+        target: /var/tempo
+        volume: {}
+networks:
+  observability-net:
+    name: observability-net
+    driver: bridge
+volumes:
+  alertmanager-data:
+    name: alertmanager-data
+  alloy-data:
+    name: alloy-data
+  grafana-data:
+    name: grafana-data
+  loki-data:
+    name: loki-data
+  prometheus-data:
+    name: prometheus-data
+  tempo-data:
+    name: tempo-data

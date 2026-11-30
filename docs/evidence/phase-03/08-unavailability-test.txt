@@ -1,0 +1,38 @@
+﻿=== 1. Estado inicial (2026-11-29T20:14:27-03:00) ===
+{"status":"success","data":{"resultType":"vector","result":[{"metric":{"__name__":"up","instance":"orders-api:8080","job":"orders-api"},"value":[1795994067.564,"1"]}]}}
+
+=== 2. Parando somente orders-api (2026-11-29T20:14:27-03:00) ===
+docker :  Container orders-api Stopping 
+At line:15 char:10
++ $log += (docker compose stop orders-api 2>&1 | Out-String).Trim()
++          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ( Container orders-api Stopping :String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+ Container orders-api Stopped
+
+=== 3. Verificando up durante indisponibilidade (2026-11-29T20:14:36-03:00) ===
+{"status":"success","data":{"resultType":"vector","result":[{"metric":{"__name__":"up","instance":"orders-api:8080","job":"orders-api"},"value":[1795994076.930,"0"]}]}}
+Targets: {"status":"success","data":{"activeTargets":[{"discoveredLabels":{"__address__":"orders-api:8080","__always_scrape_classic_histograms__":"false","__convert_classic_histograms_to_nhcb__":"false","__metrics_path__":"/actuator/prometheus","__scheme__":"http","__scrape_interval__":"5s","__scrape_native_histograms__":"false","__scrape_timeout__":"3s","job":"orders-api"},"labels":{"instance":"orders-api:8080","job":"orders-api"},"scrapePool":"orders-api","scrapeUrl":"http://orders-api:8080/actuator/prometheus","globalUrl":"http://orders-api:8080/actuator/prometheus","lastError":"Get \"http://orders-api:8080/actuator/prometheus\": context deadline exceeded","lastScrape":"2026-11-29T23:14:30.449800489Z","lastScrapeDuration":3.000907855,"health":"down","scrapeInterval":"5s","scrapeTimeout":"3s"}],"droppedTargets":[],"droppedTargetCounts":{"orders-api":0}}}
+
+=== 4. Reiniciando orders-api (2026-11-29T20:14:37-03:00) ===
+docker :  Container orders-api Starting 
+At line:24 char:10
++ $log += (docker compose start orders-api 2>&1 | Out-String).Trim()
++          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ( Container orders-api Starting :String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+ Container orders-api Started
+
+=== 5. Verificando recuperacao (2026-11-29T20:15:03-03:00) ===
+{"status":"success","data":{"resultType":"vector","result":[{"metric":{"__name__":"up","instance":"orders-api:8080","job":"orders-api"},"value":[1795994104.006,"1"]}]}}
+Targets: {"status":"success","data":{"activeTargets":[{"discoveredLabels":{"__address__":"orders-api:8080","__always_scrape_classic_histograms__":"false","__convert_classic_histograms_to_nhcb__":"false","__metrics_path__":"/actuator/prometheus","__scheme__":"http","__scrape_interval__":"5s","__scrape_native_histograms__":"false","__scrape_timeout__":"3s","job":"orders-api"},"labels":{"instance":"orders-api:8080","job":"orders-api"},"scrapePool":"orders-api","scrapeUrl":"http://orders-api:8080/actuator/prometheus","globalUrl":"http://orders-api:8080/actuator/prometheus","lastError":"","lastScrape":"2026-11-29T23:15:00.449800489Z","lastScrapeDuration":0.041051596,"health":"up","scrapeInterval":"5s","scrapeTimeout":"3s"}],"droppedTargets":[],"droppedTargetCounts":{"orders-api":0}}}
+
+=== 6. docker compose ps e docker stats --no-stream finais ===
+NAME         IMAGE                                 COMMAND                  SERVICE      CREATED         STATUS                    PORTS
+orders-api   devops-observability-lab-orders-api   "java -jar /app/app.…"   orders-api   8 minutes ago   Up 26 seconds (healthy)   127.0.0.1:8080->8080/tcp
+prometheus   prom/prometheus:v3.16.0               "/bin/prometheus --c…"   prometheus   8 minutes ago   Up 8 minutes (healthy)    127.0.0.1:9090->9090/tcp
+CONTAINER ID   NAME         CPU %     MEM USAGE / LIMIT     MEM %     NET I/O          BLOCK I/O    PIDS
+081244a0f1a7   prometheus   0.59%     30.44MiB / 9.627GiB   0.31%     6.88MB / 124kB   0B / 414kB   13
+aedcfe2d5753   orders-api   12.74%    164.8MiB / 9.627GiB   1.67%     3.81kB / 109kB   0B / 0B      42

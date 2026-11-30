@@ -1,0 +1,24 @@
+﻿=== 1. Mitigacao (stop-incident.ps1) at 2026-11-29T21:29:23-03:00 ===
+
+
+=== 2. Trafego normal de recuperacao (k6 recuperacao 65s @ 5 req/s) ===
+█ THRESHOLDS 
+    http_req_duration
+    http_req_failed
+    transport_errors
+    checks_total.......: 652     10.028899/s
+    checks_succeeded...: 100.00% 652 out of 652
+    checks_failed......: 0.00%   0 out of 652
+    transport_errors...............: 0     0/s
+    http_req_duration..............: avg=4.81ms min=2.16ms med=3.18ms max=34.65ms p(90)=10.05ms p(95)=13.6ms 
+    http_req_failed................: 0.00% 0 out of 326
+    http_reqs......................: 326   5.01445/s
+
+=== 3. Verificacao de recuperacao (2026-11-29T21:30:39-03:00) ===
+Success SLI (1m): {"metric":{"__name__":"sli:orders_api:success_ratio:1m"},"value":[1795998639.995,"1"]}
+Latency <=500ms SLI (1m): {"metric":{"__name__":"sli:orders_api:latency_le_500ms_ratio:1m"},"value":[1795998640.006,"1"]}
+Prometheus Alerts remaining: 1
+  Alert=OrdersApiHighErrorBudgetBurn | State=firing
+
+=== 4. Reveal Incident (reveal-incident.ps1) ===
+

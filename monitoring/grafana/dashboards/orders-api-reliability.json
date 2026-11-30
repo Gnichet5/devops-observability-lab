@@ -1,0 +1,202 @@
+{
+  "uid": "orders-api-reliability",
+  "title": "Orders API — Reliability & SLO",
+  "tags": ["observability-lab", "sre", "slo", "orders-api"],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 2,
+  "refresh": "10s",
+  "time": { "from": "now-15m", "to": "now" },
+  "panels": [
+    {
+      "id": 1,
+      "type": "stat",
+      "title": "Success SLI (1m)",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 4, "w": 4, "x": 0, "y": 0 },
+      "targets": [{ "refId": "A", "expr": "sli:orders_api:success_ratio:1m * 100" }],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "decimals": 2,
+          "noValue": "NO TRAFFIC",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "red", "value": null },
+              { "color": "yellow", "value": 99 },
+              { "color": "green", "value": 99.9 }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "Latency SLI <= 500ms (1m)",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 4, "w": 4, "x": 4, "y": 0 },
+      "targets": [{ "refId": "A", "expr": "sli:orders_api:latency_le_500ms_ratio:1m * 100" }],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "decimals": 2,
+          "noValue": "NO TRAFFIC",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "red", "value": null },
+              { "color": "yellow", "value": 90 },
+              { "color": "green", "value": 95 }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "SLO Success Target",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 4, "w": 4, "x": 8, "y": 0 },
+      "targets": [{ "refId": "A", "expr": "vector(99.9)" }],
+      "fieldConfig": { "defaults": { "unit": "percent", "decimals": 1, "color": { "mode": "fixed", "fixedColor": "text" } } }
+    },
+    {
+      "id": 4,
+      "type": "stat",
+      "title": "SLO Latency Target (<=500ms)",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 4, "w": 4, "x": 12, "y": 0 },
+      "targets": [{ "refId": "A", "expr": "vector(95.0)" }],
+      "fieldConfig": { "defaults": { "unit": "percent", "decimals": 1, "color": { "mode": "fixed", "fixedColor": "text" } } }
+    },
+    {
+      "id": 5,
+      "type": "stat",
+      "title": "Error Budget Remaining (5m experimental)",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 4, "w": 4, "x": 16, "y": 0 },
+      "targets": [{ "refId": "A", "expr": "sli:orders_api:error_budget_remaining_ratio:5m * 100" }],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "decimals": 1,
+          "noValue": "NO TRAFFIC",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "red", "value": null },
+              { "color": "yellow", "value": 20 },
+              { "color": "green", "value": 50 }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": 6,
+      "type": "stat",
+      "title": "Burn Rate (5m experimental)",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 4, "w": 4, "x": 20, "y": 0 },
+      "targets": [{ "refId": "A", "expr": "sli:orders_api:burn_rate:5m" }],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 2,
+          "noValue": "NO TRAFFIC",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "yellow", "value": 2 },
+              { "color": "red", "value": 14.4 }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": 7,
+      "type": "timeseries",
+      "title": "SLIs Over Time (Success & Latency <= 500ms)",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 7, "w": 12, "x": 0, "y": 4 },
+      "targets": [
+        { "refId": "A", "expr": "sli:orders_api:success_ratio:1m * 100", "legendFormat": "Success SLI (%)" },
+        { "refId": "B", "expr": "sli:orders_api:latency_le_500ms_ratio:1m * 100", "legendFormat": "Latency <=500ms SLI (%)" }
+      ],
+      "fieldConfig": { "defaults": { "unit": "percent", "min": 0, "max": 100, "decimals": 2 } }
+    },
+    {
+      "id": 8,
+      "type": "timeseries",
+      "title": "Burn Rate Over Time (5m experimental)",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 7, "w": 12, "x": 12, "y": 4 },
+      "targets": [
+        { "refId": "A", "expr": "sli:orders_api:burn_rate:5m", "legendFormat": "Burn Rate (x)" }
+      ],
+      "fieldConfig": { "defaults": { "unit": "short", "min": 0, "decimals": 2 } }
+    },
+    {
+      "id": 9,
+      "type": "timeseries",
+      "title": "Services Availability (up)",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 6, "w": 8, "x": 0, "y": 11 },
+      "targets": [
+        { "refId": "A", "expr": "up{job=~\"orders-api|inventory-api\"}", "legendFormat": "{{job}}" }
+      ],
+      "fieldConfig": { "defaults": { "min": 0, "max": 1, "decimals": 0 } }
+    },
+    {
+      "id": 10,
+      "type": "timeseries",
+      "title": "Blackbox Probe Availability (probe_success)",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 6, "w": 8, "x": 8, "y": 11 },
+      "targets": [
+        { "refId": "A", "expr": "probe_success{job=\"blackbox-orders-api\"}", "legendFormat": "probe_success" }
+      ],
+      "fieldConfig": { "defaults": { "min": 0, "max": 1, "decimals": 0 } }
+    },
+    {
+      "id": 11,
+      "type": "timeseries",
+      "title": "Blackbox Probe Duration (seconds)",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 6, "w": 8, "x": 16, "y": 11 },
+      "targets": [
+        { "refId": "A", "expr": "probe_duration_seconds{job=\"blackbox-orders-api\"}", "legendFormat": "probe_duration" }
+      ],
+      "fieldConfig": { "defaults": { "unit": "s", "min": 0, "decimals": 3 } }
+    },
+    {
+      "id": 12,
+      "type": "table",
+      "title": "Active Alerts (Pending / Firing)",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 6, "w": 24, "x": 0, "y": 17 },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "ALERTS{alertstate=~\"pending|firing\"}",
+          "format": "table",
+          "instant": true
+        }
+      ],
+      "transformations": [
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": { "__name__": true, "env": true, "instance": true, "job": true, "Value": true },
+            "renameByName": { "alertname": "Alert", "severity": "Severity", "alertstate": "State", "service": "Service", "Time": "Detected At" }
+          }
+        }
+      ]
+    }
+  ]
+}

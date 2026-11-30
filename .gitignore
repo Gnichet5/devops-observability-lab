@@ -1,0 +1,25 @@
+# Maven / Java
+app/target/
+*.jar
+*.war
+*.ear
+*.class
+hs_err_pid*
+
+# Environment
+.env
+.env.local
+
+# IDE / OS
+.idea/
+*.iml
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Docker / Logs
+*.log
+
+# Game Day local state (nao revelar causa antecipadamente)
+tests/gameday/.incident-state.json
+tests/gameday/*.pid

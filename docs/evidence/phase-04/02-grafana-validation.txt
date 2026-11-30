@@ -1,0 +1,96 @@
+﻿=== 1. docker compose ps ===
+NAME         IMAGE                                 COMMAND                  SERVICE      CREATED          STATUS                    PORTS
+grafana      grafana/grafana:13.2.7                "/run.sh"                grafana      54 seconds ago   Up 53 seconds (healthy)   127.0.0.1:3000->3000/tcp
+orders-api   devops-observability-lab-orders-api   "java -jar /app/app.…"   orders-api   16 minutes ago   Up 8 minutes (healthy)    127.0.0.1:8080->8080/tcp
+prometheus   prom/prometheus:v3.16.0               "/bin/prometheus --c…"   prometheus   16 minutes ago   Up 16 minutes (healthy)   127.0.0.1:9090->9090/tcp
+
+=== 2. docker stats --no-stream ===
+CONTAINER ID   NAME         CPU %     MEM USAGE / LIMIT     MEM %     NET I/O           BLOCK I/O     PIDS
+2952d3d511eb   grafana      30.43%    248.3MiB / 9.627GiB   2.52%     19.6MB / 448kB    0B / 50.9MB   150
+081244a0f1a7   prometheus   0.96%     30.3MiB / 9.627GiB    0.31%     10.8MB / 7.12MB   0B / 651kB    14
+aedcfe2d5753   orders-api   1.49%     168.5MiB / 9.627GiB   1.71%     84.2kB / 3.94MB   0B / 229kB    42
+
+=== 3. docker compose logs --tail=50 grafana ===
+grafana  | logger=backgroundsvcs.managerAdapter t=2026-11-29T23:22:54.124614329Z level=info msg=starting module=*api.HTTPServer
+grafana  | logger=backgroundsvcs.managerAdapter t=2026-11-29T23:22:54.124682229Z level=info msg=starting module=*updatemanager.GrafanaService
+grafana  | logger=backgroundsvcs.managerAdapter t=2026-11-29T23:22:54.124802229Z level=info msg=starting module=*statscollector.Service
+grafana  | logger=backgroundsvcs.managerAdapter t=2026-11-29T23:22:54.124892229Z level=info msg=starting module=*service.UsageStats
+grafana  | logger=backgroundsvcs.managerAdapter t=2026-11-29T23:22:54.124968929Z level=info msg=starting module=*remotecache.RemoteCache
+grafana  | logger=backgroundsvcs.managerAdapter t=2026-11-29T23:22:54.125124829Z level=info msg=starting module=*pushhttp.Gateway
+grafana  | logger=backgroundsvcs.managerAdapter t=2026-11-29T23:22:54.125187429Z level=info msg=starting module=*updatemanager.PluginsService
+grafana  | logger=backgroundsvcs.managerAdapter t=2026-11-29T23:22:54.125199929Z level=info msg=starting module=*pluginexternal.Service
+grafana  | logger=backgroundsvcs.managerAdapter t=2026-11-29T23:22:54.124035229Z level=info msg=starting module=*manager.SecretsService
+grafana  | logger=backgroundsvcs.managerAdapter t=2026-11-29T23:22:54.125297329Z level=info msg=starting module=*ssosettingsimpl.Service
+grafana  | logger=backgroundsvcs.managerAdapter t=2026-11-29T23:22:54.124049329Z level=info msg=starting module=*rendering.RenderingService
+grafana  | logger=backgroundsvcs.managerAdapter t=2026-11-29T23:22:54.125141329Z level=info msg=starting module=*dynamic.KeyRetriever
+grafana  | logger=backgroundsvcs.managerAdapter t=2026-11-29T23:22:54.124005029Z level=info msg=starting module=*dualwrite.ZanzanaReconciler
+grafana  | logger=backgroundsvcs.managerAdapter t=2026-11-29T23:22:54.125167429Z level=info msg=starting module=*notifications.NotificationService
+grafana  | logger=backgroundsvcs.managerAdapter t=2026-11-29T23:22:54.125709229Z level=info msg=starting module=*service.DashboardUpdater
+grafana  | logger=backgroundsvcs.managerAdapter t=2026-11-29T23:22:54.125731229Z level=info msg=starting module=*migrations.SecretMigrationProviderImpl
+grafana  | logger=backgroundsvcs.managerAdapter t=2026-11-29T23:22:54.125744629Z level=info msg=starting module=*cleanup.CleanUpService
+grafana  | logger=backgroundsvcs.managerAdapter t=2026-11-29T23:22:54.125929829Z level=info msg=starting module=*manager.ServiceAccountsService
+grafana  | logger=backgroundsvcs.managerAdapter t=2026-11-29T23:22:54.125954829Z level=info msg=starting module=*live.GrafanaLive
+grafana  | logger=backgroundsvcs.managerAdapter t=2026-11-29T23:22:54.125740829Z level=info msg=starting module=*metric.Service
+grafana  | logger=backgroundsvcs.managerAdapter t=2026-11-29T23:22:54.125715029Z level=info msg=starting module=*service.DashboardServiceImpl
+grafana  | logger=backgroundsvcs.managerAdapter t=2026-11-29T23:22:54.125735429Z level=info msg=starting module=*anonimpl.AnonDeviceService
+grafana  | logger=ngalert.multiorg.alertmanager t=2026-11-29T23:22:54.126177629Z level=info msg="Starting MultiOrg Alertmanager"
+grafana  | logger=backgroundsvcs.managerAdapter t=2026-11-29T23:22:54.126246529Z level=info msg="All modules healthy"
+grafana  | logger=http.server t=2026-11-29T23:22:54.148203128Z level=info msg="HTTP Server Listen" address=[::]:3000 protocol=http subUrl= socket=
+grafana  | logger=sqlstore.transactions t=2026-11-29T23:22:54.218353426Z level=info msg="Database locked, sleeping then retrying" error="database is locked (5) (SQLITE_BUSY)" retry=0 sleep=43.795625ms
+grafana  | logger=ngalert.state.manager t=2026-11-29T23:22:54.301191924Z level=info msg="State cache has been initialized" rules=0 states=0 duration=176.880395ms
+grafana  | logger=ngalert.scheduler t=2026-11-29T23:22:54.301375624Z level=info msg="Starting scheduler" tickInterval=10s maxAttempts=3
+grafana  | logger=ngalert.scheduler t=2026-11-29T23:22:54.301444424Z level=info msg=starting component=ticker first_tick=2026-11-29T23:23:00Z
+grafana  | logger=plugins.update.checker t=2026-11-29T23:22:54.424948021Z level=info msg="flag evaluation succeeded" flag="{Value:false EvaluationDetails:{FlagKey:pluginsAutoUpdate FlagType:bool ResolutionDetail:{Variant:default Reason:STATIC ErrorCode: ErrorMessage: FlagMetadata:map[]}}}" details="{Value:false EvaluationDetails:{FlagKey:pluginsAutoUpdate FlagType:bool ResolutionDetail:{Variant:default Reason:STATIC ErrorCode: ErrorMessage: FlagMetadata:map[]}}}"
+grafana  | logger=plugins.update.checker t=2026-11-29T23:22:54.425288821Z level=info msg="Update check succeeded" duration=300.048592ms
+grafana  | logger=plugins.update.checker t=2026-11-29T23:22:54.425398221Z level=info msg="flag evaluation succeeded" flag="{Value:false EvaluationDetails:{FlagKey:pluginsAutoUpdate FlagType:bool ResolutionDetail:{Variant:default Reason:STATIC ErrorCode: ErrorMessage: FlagMetadata:map[]}}}" details="{Value:false EvaluationDetails:{FlagKey:pluginsAutoUpdate FlagType:bool ResolutionDetail:{Variant:default Reason:STATIC ErrorCode: ErrorMessage: FlagMetadata:map[]}}}"
+grafana  | logger=plugin.backgroundinstaller t=2026-11-29T23:22:54.445502421Z level=info msg="Installing plugin" pluginId=grafana-pyroscope-app version=
+grafana  | logger=grafana.update.checker t=2026-11-29T23:22:54.46062482Z level=info msg="Update check succeeded" duration=335.903791ms
+grafana  | logger=plugin.angulardetectorsprovider.dynamic t=2026-11-29T23:22:54.558342118Z level=info msg="Patterns update finished" duration=359.587691ms
+grafana  | logger=plugin.installer t=2026-11-29T23:22:58.034727033Z level=info msg="Installing plugin" pluginId=grafana-pyroscope-app version=
+grafana  | logger=installer.fs t=2026-11-29T23:22:58.214652129Z level=info msg="Downloaded and extracted grafana-pyroscope-app v3.2.0 zip successfully to /var/lib/grafana/plugins/grafana-pyroscope-app"
+grafana  | logger=plugins.registration t=2026-11-29T23:22:58.306896326Z level=info msg="Plugin registered" pluginId=grafana-pyroscope-app
+grafana  | logger=plugin.backgroundinstaller t=2026-11-29T23:22:58.307010826Z level=info msg="Plugin successfully installed" pluginId=grafana-pyroscope-app version= duration=3.861443105s
+grafana  | logger=plugin.backgroundinstaller t=2026-11-29T23:22:58.510526222Z level=info msg="Installing plugin" pluginId=grafana-exploretraces-app version=
+grafana  | logger=plugin.installer t=2026-11-29T23:23:00.96399956Z level=info msg="Installing plugin" pluginId=grafana-exploretraces-app version=
+grafana  | logger=installer.fs t=2026-11-29T23:23:01.453621545Z level=info msg="Downloaded and extracted grafana-exploretraces-app v3.2.0 zip successfully to /var/lib/grafana/plugins/grafana-exploretraces-app"
+grafana  | logger=plugins.registration t=2026-11-29T23:23:01.572190341Z level=info msg="Plugin registered" pluginId=grafana-exploretraces-app
+grafana  | logger=plugin.backgroundinstaller t=2026-11-29T23:23:01.572259541Z level=info msg="Plugin successfully installed" pluginId=grafana-exploretraces-app version= duration=3.061619919s
+grafana  | logger=plugin.backgroundinstaller t=2026-11-29T23:23:02.502275312Z level=info msg="Installing plugin" pluginId=grafana-lokiexplore-app version=
+grafana  | logger=plugin.installer t=2026-11-29T23:23:07.741588646Z level=info msg="Installing plugin" pluginId=grafana-lokiexplore-app version=
+grafana  | logger=installer.fs t=2026-11-29T23:23:08.996886808Z level=info msg="Downloaded and extracted grafana-lokiexplore-app v3.2.0 zip successfully to /var/lib/grafana/plugins/grafana-lokiexplore-app"
+grafana  | logger=plugins.registration t=2026-11-29T23:23:09.301441701Z level=info msg="Plugin registered" pluginId=grafana-lokiexplore-app
+grafana  | logger=plugin.backgroundinstaller t=2026-11-29T23:23:09.301879101Z level=info msg="Plugin successfully installed" pluginId=grafana-lokiexplore-app version= duration=6.799558989s
+grafana  | logger=plugin.backgroundinstaller t=2026-11-29T23:23:09.715827492Z level=info msg="Installing plugin" pluginId=grafana-metricsdrilldown-app version=
+
+=== 4. Grafana /api/health ===
+{
+  "database": "ok",
+  "version": "13.2.7",
+  "commit": "ab83f1feec483703628b89fe5e7101946439f9f9"
+}
+
+=== 5. Anonymous access disabled check (/api/datasources without auth) ===
+HTTP 401
+
+=== 6. Provisioned Datasources (/api/datasources) ===
+{"id":1,"uid":"prometheus","orgId":1,"name":"Prometheus","type":"prometheus","typeName":"Prometheus","typeLogoUrl":"public/plugins/prometheus/img/prometheus_logo.svg","access":"proxy","url":"http://prometheus:9090","user":"","database":"","basicAuth":false,"isDefault":true,"jsonData":{"httpMethod":"POST","timeInterval":"5s"},"readOnly":true}
+
+=== 7. Datasource Health (Grafana -> Prometheus) ===
+{"details":{"application":"Prometheus","features":{"rulerApiEnabled":false}},"message":"Successfully queried the Prometheus API.","status":"OK"}
+
+=== 8. Provisioned Dashboard (/api/dashboards/uid/orders-api-overview) ===
+Title: Orders API â Service Overview | UID: orders-api-overview | Folder: Observability Lab | Provisioned: False
+
+=== 9. Query via Grafana Proxy (/api/ds/query) ===
+{"results":{"A":{"status":200,"frames":[{"schema":{"refId":"A","meta":{"type":"numeric-multi","typeVersion":"0 1","custom":"@{calculatedMinStep=5000; resultType=vector}","executedQueryString":"Expr: up{job=\"orders-api\"}\nStep: 5s"},"fields":["@{name=Time; type=time; typeInfo=; config=}","@{name=up; type=number; typeInfo=; labels=; config=}"]},"data":{"values":["1795994591434","1"]}}]}}}
+
+=== 10. Restart Grafana & verify persistence ===
+docker :  Container grafana Restarting 
+At line:60 char:10
++ $log += (docker compose restart grafana 2>&1 | Out-String).Trim()
++          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ( Container grafana Restarting :String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+ Container grafana Started
+After restart -> Dashboard UID: orders-api-overview | Health: {   "database": "ok",   "version": "13.2.7",   "commit": "ab83f1feec483703628b89fe5e7101946439f9f9" }

@@ -1,0 +1,198 @@
+﻿name: devops-observability-lab
+services:
+  alloy:
+    container_name: alloy
+    command:
+      - run
+      - --server.http.listen-addr=0.0.0.0:12345
+      - --storage.path=/var/lib/alloy/data
+      - /etc/alloy/config.alloy
+    image: grafana/alloy:v1.22.0
+    networks:
+      observability-net: null
+    volumes:
+      - type: bind
+        source: C:\Users\guipe\OneDrive\Documents\devops-observability-lab\logging\alloy\config.alloy
+        target: /etc/alloy/config.alloy
+        read_only: true
+        bind: {}
+      - type: volume
+        source: alloy-data
+        target: /var/lib/alloy/data
+        volume: {}
+      - type: bind
+        source: /var/run/docker.sock
+        target: /var/run/docker.sock
+        read_only: true
+        bind: {}
+    depends_on:
+      loki:
+        condition: service_healthy
+        required: true
+      orders-api:
+        condition: service_healthy
+        required: true
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - bash -c 'exec 3<>/dev/tcp/127.0.0.1/12345'
+      timeout: 5s
+      interval: 15s
+      retries: 5
+      start_period: 15s
+    ports:
+      - mode: ingress
+        host_ip: 127.0.0.1
+        target: 12345
+        published: "12345"
+        protocol: tcp
+  grafana:
+    container_name: grafana
+    environment:
+      GF_AUTH_ANONYMOUS_ENABLED: "false"
+      GF_SECURITY_ADMIN_PASSWORD: lab-admin-change-me
+      GF_SECURITY_ADMIN_USER: admin
+      GF_USERS_ALLOW_SIGN_UP: "false"
+    image: grafana/grafana:13.2.7
+    networks:
+      observability-net: null
+    volumes:
+      - type: volume
+        source: grafana-data
+        target: /var/lib/grafana
+        volume: {}
+      - type: bind
+        source: C:\Users\guipe\OneDrive\Documents\devops-observability-lab\monitoring\grafana\provisioning
+        target: /etc/grafana/provisioning
+        read_only: true
+        bind: {}
+      - type: bind
+        source: C:\Users\guipe\OneDrive\Documents\devops-observability-lab\monitoring\grafana\dashboards
+        target: /var/lib/grafana/dashboards
+        read_only: true
+        bind: {}
+    depends_on:
+      prometheus:
+        condition: service_healthy
+        required: true
+    healthcheck:
+      test:
+        - CMD
+        - wget
+        - -q
+        - --spider
+        - http://127.0.0.1:3000/api/health
+      timeout: 5s
+      interval: 15s
+      retries: 5
+      start_period: 20s
+    ports:
+      - mode: ingress
+        host_ip: 127.0.0.1
+        target: 3000
+        published: "3000"
+        protocol: tcp
+  loki:
+    container_name: loki
+    command:
+      - -config.file=/etc/loki/loki-config.yaml
+    image: grafana/loki:3.7.11
+    networks:
+      observability-net: null
+    volumes:
+      - type: bind
+        source: C:\Users\guipe\OneDrive\Documents\devops-observability-lab\logging\loki\loki-config.yaml
+        target: /etc/loki/loki-config.yaml
+        read_only: true
+        bind: {}
+      - type: volume
+        source: loki-data
+        target: /loki
+        volume: {}
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - wget -qO- http://127.0.0.1:3100/ready | grep -q ready
+      timeout: 5s
+      interval: 10s
+      retries: 10
+      start_period: 25s
+  orders-api:
+    container_name: orders-api
+    environment:
+      SERVER_PORT: "8080"
+      SIMULATION_DELAY_MS: "2000"
+      SPRING_APPLICATION_NAME: orders-api
+    networks:
+      observability-net: null
+    build:
+      context: C:\Users\guipe\OneDrive\Documents\devops-observability-lab\app
+      dockerfile: Dockerfile
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - wget -qO- http://127.0.0.1:8080/actuator/health | grep -q '"UP"'
+      timeout: 5s
+      interval: 15s
+      retries: 5
+      start_period: 20s
+    ports:
+      - mode: ingress
+        host_ip: 127.0.0.1
+        target: 8080
+        published: "8080"
+        protocol: tcp
+  prometheus:
+    container_name: prometheus
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --storage.tsdb.retention.time=7d
+      - --storage.tsdb.retention.size=1GB
+    image: prom/prometheus:v3.16.0
+    networks:
+      observability-net: null
+    volumes:
+      - type: bind
+        source: C:\Users\guipe\OneDrive\Documents\devops-observability-lab\monitoring\prometheus\prometheus.yml
+        target: /etc/prometheus/prometheus.yml
+        read_only: true
+        bind: {}
+      - type: volume
+        source: prometheus-data
+        target: /prometheus
+        volume: {}
+    depends_on:
+      orders-api:
+        condition: service_healthy
+        required: true
+    healthcheck:
+      test:
+        - CMD
+        - wget
+        - -q
+        - --spider
+        - http://127.0.0.1:9090/-/healthy
+      timeout: 5s
+      interval: 15s
+      retries: 5
+      start_period: 15s
+    ports:
+      - mode: ingress
+        host_ip: 127.0.0.1
+        target: 9090
+        published: "9090"
+        protocol: tcp
+networks:
+  observability-net:
+    name: observability-net
+    driver: bridge
+volumes:
+  alloy-data:
+    name: alloy-data
+  grafana-data:
+    name: grafana-data
+  loki-data:
+    name: loki-data
+  prometheus-data:
+    name: prometheus-data

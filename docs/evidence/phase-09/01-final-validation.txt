@@ -1,0 +1,61 @@
+﻿Timestamp: 2026-11-29T21:41:08-03:00
+
+=== 1. docker compose config (validate exit code) ===
+docker compose config exit=0
+
+=== 2. promtool check config / check rules / test rules ===
+Checking /etc/prometheus/prometheus.yml
+  SUCCESS: 2 rule files found
+ SUCCESS: /etc/prometheus/prometheus.yml is valid prometheus config file syntax
+
+Checking /etc/prometheus/rules/alerting-rules.yml
+  SUCCESS: 6 rules found
+
+Checking /etc/prometheus/rules/sli-recording-rules.yml
+  SUCCESS: 8 rules found
+Checking /etc/prometheus/rules/sli-recording-rules.yml
+  SUCCESS: 8 rules found
+
+Checking /etc/prometheus/rules/alerting-rules.yml
+  SUCCESS: 6 rules found
+Processing test file: /etc/prometheus/tests/rules-test.yml
+  SUCCESS
+
+=== 3. Services Readiness & Compose PS ===
+NAME                IMAGE                                                                     COMMAND                  SERVICE             CREATED             STATUS                    PORTS
+alertmanager        prom/alertmanager:v0.35.1                                                 "/bin/alertmanager -…"   alertmanager        31 minutes ago      Up 31 minutes (healthy)   127.0.0.1:9093->9093/tcp
+alloy               grafana/alloy:v1.22.0                                                     "/bin/alloy run --se…"   alloy               About an hour ago   Up 40 minutes (healthy)   127.0.0.1:12345->12345/tcp
+blackbox-exporter   prom/blackbox-exporter:v0.29.1                                            "/bin/blackbox_expor…"   blackbox-exporter   31 minutes ago      Up 31 minutes (healthy)   9115/tcp
+grafana             grafana/grafana:13.2.7                                                    "/run.sh"                grafana             About an hour ago   Up 15 minutes (healthy)   127.0.0.1:3000->3000/tcp
+inventory-api       sha256:76e6542814e00887d9660eaac513401a6347fd073cc9bf0a6e8f5febbf3bc547   "java -javaagent:/ap…"   inventory-api       31 minutes ago      Up 24 minutes (healthy)   8081/tcp
+loki                grafana/loki:3.7.11                                                       "/usr/bin/loki -conf…"   loki                45 minutes ago      Up 44 minutes             3100/tcp
+orders-api          devops-observability-lab-orders-api                                       "java -javaagent:/ap…"   orders-api          15 minutes ago      Up 15 minutes (healthy)   127.0.0.1:8080->8080/tcp
+prometheus          prom/prometheus:v3.16.0                                                   "/bin/prometheus --c…"   prometheus          31 minutes ago      Up 29 minutes (healthy)   127.0.0.1:9090->9090/tcp
+tempo               grafana/tempo:3.1.1                                                       "/tempo -config.file…"   tempo               45 minutes ago      Up 39 minutes
+Loki /ready: ready
+Tempo /ready: ready
+Grafana /api/health: {
+  "database": "ok",
+  "version": "13.2.7",
+  "commit": "ab83f1feec483703628b89fe5e7101946439f9f9"
+}
+Alertmanager /api/v2/alerts count: 0
+
+=== 4. Provisioned Dashboards ===
+Dashboard OK: Orders API â Service Overview (uid=orders-api-overview, version=2)
+Dashboard OK: Orders API â Logs & Diagnostics (uid=orders-api-logs, version=2)
+Dashboard OK: Orders API â Reliability & SLO (uid=orders-api-reliability, version=2)
+
+=== 5. git status --short ===
+?? .env.example
+?? .gitignore
+?? README.md
+?? app/
+?? compose.yaml
+?? docs/
+?? infra/
+?? logging/
+?? monitoring/
+?? services/
+?? tests/
+?? tracing/

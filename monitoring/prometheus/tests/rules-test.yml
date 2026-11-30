@@ -1,0 +1,98 @@
+rule_files:
+  - ../rules/sli-recording-rules.yml
+  - ../rules/alerting-rules.yml
+
+evaluation_interval: 15s
+
+tests:
+  - interval: 15s
+    input_series:
+      - series: 'up{job="orders-api", instance="orders-api:8080"}'
+        values: '1 1 1 1 1 0 0 0 1 1'
+      - series: 'up{job="inventory-api", instance="inventory-api:8081"}'
+        values: '1 1 1 1 1 1 1 1 1 1'
+      - series: 'probe_success{job="blackbox-orders-api", instance="http://orders-api:8080/pedidos/1001"}'
+        values: '1 1 1 1 1 0 0 0 1 1'
+      - series: 'http_server_requests_seconds_count{job="orders-api", uri="/pedidos/{id}", status="200"}'
+        values: '0+60x4 240+10x3 270+60x2'
+      - series: 'http_server_requests_seconds_count{job="orders-api", uri="/pedidos/{id}", status="500"}'
+        values: '0+0x4 0+50x3 150+0x2'
+      - series: 'http_server_requests_seconds_bucket{job="orders-api", uri="/pedidos/{id}", le="0.5"}'
+        values: '0+60x4 240+10x3 270+60x2'
+
+    alert_rule_test:
+      # Trafego saudavel em 1m (t=1m) -> nenhum alerta disparado
+      - eval_time: 1m
+        alertname: OrdersApiHighErrorRate
+        exp_alerts: []
+      - eval_time: 1m
+        alertname: OrdersApiDown
+        exp_alerts: []
+
+      # Apos t=1m15s (index 5 = 75s), target cai -> pending em 1m15s, firing em 1m30s
+      - eval_time: 1m15s
+        alertname: OrdersApiDown
+        exp_alerts: []
+      - eval_time: 1m30s
+        alertname: OrdersApiDown
+        exp_alerts:
+          - exp_labels:
+              severity: critical
+              service: orders-api
+              env: lab
+              job: orders-api
+              instance: orders-api:8080
+            exp_annotations:
+              summary: "Orders API indisponivel no scrape do Prometheus"
+              description: "O target orders-api esta retornando up == 0 ha mais de 15s."
+              runbook: "docs/runbooks/orders-api-down.md"
+      - eval_time: 1m30s
+        alertname: OrdersApiProbeFailed
+        exp_alerts:
+          - exp_labels:
+              severity: critical
+              service: orders-api
+              env: lab
+              job: blackbox-orders-api
+              instance: "http://orders-api:8080/pedidos/1001"
+            exp_annotations:
+              summary: "Falha na sondagem black-box HTTP da Orders API"
+              description: "O Blackbox Exporter falhou ao sondar GET /pedidos/1001 ha mais de 15s."
+              runbook: "docs/runbooks/orders-api-down.md"
+
+      # Erro e latencia elevados -> pending em 1m30s, firing em 2m
+      - eval_time: 2m
+        alertname: OrdersApiHighErrorRate
+        exp_alerts:
+          - exp_labels:
+              severity: critical
+              service: orders-api
+              env: lab
+            exp_annotations:
+              summary: "Taxa de erros HTTP 5xx acima de 5% na Orders API"
+              description: "A taxa de falhas 5xx em endpoints /pedidos/* ultrapassou 5% (valor atual: 78.95%)."
+              runbook: "docs/runbooks/high-error-rate.md"
+
+      # Recuperacao apos normalizacao em 2m15s -> alertas resolvidos
+      - eval_time: 2m15s
+        alertname: OrdersApiDown
+        exp_alerts: []
+      - eval_time: 2m15s
+        alertname: OrdersApiProbeFailed
+        exp_alerts: []
+
+  # Teste especifico para ausencia de trafego e series ausentes
+  - interval: 15s
+    input_series:
+      - series: 'up{job="orders-api", instance="orders-api:8080"}'
+        values: '1 1 1 1 1'
+    alert_rule_test:
+      - eval_time: 1m
+        alertname: OrdersApiHighErrorRate
+        exp_alerts: []
+      - eval_time: 1m
+        alertname: OrdersApiHighLatency
+        exp_alerts: []
+      - eval_time: 1m
+        alertname: OrdersApiHighErrorBudgetBurn
+        exp_alerts: []

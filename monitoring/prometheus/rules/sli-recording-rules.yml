@@ -1,0 +1,27 @@
+groups:
+  - name: orders_api_sli_recording_rules
+    interval: 5s
+    rules:
+      - record: sli:orders_api:requests_total:rate1m
+        expr: sum(rate(http_server_requests_seconds_count{job="orders-api", uri=~"/pedidos/.*"}[1m]))
+
+      - record: sli:orders_api:requests_success:rate1m
+        expr: sum(rate(http_server_requests_seconds_count{job="orders-api", uri=~"/pedidos/.*", status!~"5.."}[1m])) or (sli:orders_api:requests_total:rate1m * 0)
+
+      - record: sli:orders_api:requests_error:rate1m
+        expr: sum(rate(http_server_requests_seconds_count{job="orders-api", uri=~"/pedidos/.*", status=~"5.."}[1m])) or (sli:orders_api:requests_total:rate1m * 0)
+
+      - record: sli:orders_api:success_ratio:1m
+        expr: sli:orders_api:requests_success:rate1m / (sli:orders_api:requests_total:rate1m > 0)
+
+      - record: sli:orders_api:latency_le_500ms_ratio:1m
+        expr: sum(rate(http_server_requests_seconds_bucket{job="orders-api", uri=~"/pedidos/.*", le="0.5"}[1m])) / (sum(rate(http_server_requests_seconds_count{job="orders-api", uri=~"/pedidos/.*"}[1m])) > 0)
+
+      - record: sli:orders_api:burn_rate:5m
+        expr: clamp_min(1 - ((sum(rate(http_server_requests_seconds_count{job="orders-api", uri=~"/pedidos/.*", status!~"5.."}[5m])) or (sum(rate(http_server_requests_seconds_count{job="orders-api", uri=~"/pedidos/.*"}[5m])) * 0)) / (sum(rate(http_server_requests_seconds_count{job="orders-api", uri=~"/pedidos/.*"}[5m])) > 0)), 0) / 0.001
+
+      - record: sli:orders_api:error_budget_consumed_ratio:5m
+        expr: sli:orders_api:burn_rate:5m
+
+      - record: sli:orders_api:error_budget_remaining_ratio:5m
+        expr: 1 - sli:orders_api:error_budget_consumed_ratio:5m

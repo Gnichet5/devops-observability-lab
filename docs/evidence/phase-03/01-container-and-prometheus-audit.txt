@@ -1,0 +1,53 @@
+﻿Timestamp: 2026-11-29T20:06:57-03:00
+
+=== 1. docker info --format '{{.ServerVersion}}' ===
+29.9.3
+
+=== 2. docker compose ps ===
+NAME         IMAGE                                 COMMAND                  SERVICE      CREATED          STATUS                    PORTS
+orders-api   devops-observability-lab-orders-api   "java -jar /app/app.…"   orders-api   35 seconds ago   Up 33 seconds (healthy)   127.0.0.1:8080->8080/tcp
+prometheus   prom/prometheus:v3.16.0               "/bin/prometheus --c…"   prometheus   35 seconds ago   Up 16 seconds (healthy)   127.0.0.1:9090->9090/tcp
+
+=== 3. docker stats --no-stream ===
+CONTAINER ID   NAME         CPU %     MEM USAGE / LIMIT     MEM %     NET I/O          BLOCK I/O     PIDS
+081244a0f1a7   prometheus   0.94%     32.71MiB / 9.627GiB   0.33%     109kB / 2.75kB   0B / 20.5kB   13
+aedcfe2d5753   orders-api   4.76%     166.3MiB / 9.627GiB   1.69%     4.45kB / 109kB   0B / 32.8kB   42
+
+=== 4. docker compose exec orders-api id ===
+uid=100(appuser) gid=101(appgroup) groups=101(appgroup)
+
+=== 5. docker compose exec prometheus prometheus --version ===
+prometheus, version 3.16.0 (branch: HEAD, revision: e2e28adeee2c5883d000fc82aca6008cfbf7e96d)
+  build user:       root@880187fc0808
+  build date:       20261105-15:13:16
+  go version:       go1.27.3
+  platform:         linux/amd64
+  tags:             netgo,builtinassets
+
+=== 6. promtool check config ===
+Checking /etc/prometheus/prometheus.yml
+ SUCCESS: /etc/prometheus/prometheus.yml is valid prometheus config file syntax
+
+=== 7. docker volume inspect prometheus-data ===
+[
+    {
+        "CreatedAt": "2026-11-29T23:06:24Z",
+        "Driver": "local",
+        "Labels": {
+            "com.docker.compose.config-hash": "87dd953d9a125e1a264d81e66b3d52e507ae5d1b94f00f0328e0f2532f5ed83a",
+            "com.docker.compose.project": "devops-observability-lab",
+            "com.docker.compose.version": "5.7.1",
+            "com.docker.compose.volume": "prometheus-data"
+        },
+        "Mountpoint": "/var/lib/docker/volumes/prometheus-data/_data",
+        "Name": "prometheus-data",
+        "Options": null,
+        "Scope": "local"
+    }
+]
+
+=== 8. Prometheus /api/v1/targets ===
+{"status":"success","data":{"activeTargets":[{"discoveredLabels":{"__address__":"orders-api:8080","__always_scrape_classic_histograms__":"false","__convert_classic_histograms_to_nhcb__":"false","__metrics_path__":"/actuator/prometheus","__scheme__":"http","__scrape_interval__":"5s","__scrape_native_histograms__":"false","__scrape_timeout__":"3s","job":"orders-api"},"labels":{"instance":"orders-api:8080","job":"orders-api"},"scrapePool":"orders-api","scrapeUrl":"http://orders-api:8080/actuator/prometheus","globalUrl":"http://orders-api:8080/actuator/prometheus","lastError":"","lastScrape":"2026-11-29T23:07:00.449800489Z","lastScrapeDuration":0.0252567,"health":"up","scrapeInterval":"5s","scrapeTimeout":"3s"}],"droppedTargets":[],"droppedTargetCounts":{"orders-api":0}}}
+
+=== 9. Prometheus query up{job='orders-api'} ===
+{"status":"error","errorType":"bad_data","error":"invalid parameter \"query\": 1:8: parse error: unexpected identifier \"orders\" in label matching, expected string"}

@@ -1,0 +1,21 @@
+﻿=== 1. promtool check config ===
+Checking /etc/prometheus/prometheus.yml
+  SUCCESS: 2 rule files found
+ SUCCESS: /etc/prometheus/prometheus.yml is valid prometheus config file syntax
+
+Checking /etc/prometheus/rules/alerting-rules.yml
+  SUCCESS: 6 rules found
+
+Checking /etc/prometheus/rules/sli-recording-rules.yml
+  SUCCESS: 8 rules found
+
+=== 2. promtool check rules ===
+Checking /etc/prometheus/rules/sli-recording-rules.yml
+  SUCCESS: 8 rules found
+
+Checking /etc/prometheus/rules/alerting-rules.yml
+  SUCCESS: 6 rules found
+
+=== 3. promtool test rules ===
+Processing test file: /etc/prometheus/tests/rules-test.yml
+  SUCCESS

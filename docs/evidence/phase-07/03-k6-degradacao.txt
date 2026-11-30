@@ -1,0 +1,259 @@
+﻿docker :  Container orders-api Running 
+At line:30 char:12
++     $out = docker compose run --rm -e SCENARIO=$sc -e RATE=$rate -e D ...
++            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ( Container orders-api Running :String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+ Container inventory-api Running 
+ Container inventory-api Waiting 
+ Container inventory-api Healthy 
+ Container orders-api Waiting 
+ Container orders-api Healthy 
+ Container devops-observability-lab-k6-run-2d2a5a820bff Creating 
+ Container devops-observability-lab-k6-run-2d2a5a820bff Created 
+
+         /\      Grafana   /‾‾/  
+    /\  /  \     |\  __   /  /   
+   /  \/    \    | |/ /  /   ‾‾\ 
+  /          \   |   (  |  (‾)  |
+ / __________ \  |_|\_\  \_____/ 
+
+
+     execution: local
+        script: /scripts/orders-load-test.js
+        output: -
+
+     scenarios: (100.00%) 1 scenario, 20 max VUs, 1m30s max duration (incl. graceful stop):
+              * constant_rate: 5.00 iterations/s for 1m0s (maxVUs: 5-20, gracefulStop: 30s)
+
+
+running (0m01.0s), 01/05 VUs, 4 complete and 0 interrupted iterations
+constant_rate   [   2% ] 01/05 VUs  0m01.0s/1m0s  5.00 iters/s
+
+running (0m02.0s), 04/05 VUs, 6 complete and 0 interrupted iterations
+constant_rate   [   3% ] 04/05 VUs  0m02.0s/1m0s  5.00 iters/s
+
+running (0m03.0s), 04/05 VUs, 11 complete and 0 interrupted iterations
+constant_rate   [   5% ] 04/05 VUs  0m03.0s/1m0s  5.00 iters/s
+
+running (0m04.0s), 02/05 VUs, 18 complete and 0 interrupted iterations
+constant_rate   [   7% ] 02/05 VUs  0m04.0s/1m0s  5.00 iters/s
+
+running (0m05.0s), 02/05 VUs, 23 complete and 0 interrupted iterations
+constant_rate   [   8% ] 02/05 VUs  0m05.0s/1m0s  5.00 iters/s
+
+running (0m06.0s), 01/05 VUs, 29 complete and 0 interrupted iterations
+constant_rate   [  10% ] 01/05 VUs  0m06.0s/1m0s  5.00 iters/s
+
+running (0m07.0s), 03/05 VUs, 32 complete and 0 interrupted iterations
+constant_rate   [  12% ] 03/05 VUs  0m07.0s/1m0s  5.00 iters/s
+
+running (0m08.0s), 05/05 VUs, 35 complete and 0 interrupted iterations
+constant_rate   [  13% ] 05/05 VUs  0m08.0s/1m0s  5.00 iters/s
+
+running (0m09.0s), 04/06 VUs, 40 complete and 0 interrupted iterations
+constant_rate   [  15% ] 04/06 VUs  0m09.0s/1m0s  5.00 iters/s
+
+running (0m10.0s), 03/06 VUs, 46 complete and 0 interrupted iterations
+constant_rate   [  17% ] 03/06 VUs  0m10.0s/1m0s  5.00 iters/s
+
+running (0m11.0s), 04/06 VUs, 50 complete and 0 interrupted iterations
+constant_rate   [  18% ] 04/06 VUs  0m11.0s/1m0s  5.00 iters/s
+
+running (0m12.0s), 05/07 VUs, 53 complete and 0 interrupted iterations
+constant_rate   [  20% ] 05/07 VUs  0m12.0s/1m0s  5.00 iters/s
+
+running (0m13.0s), 03/07 VUs, 60 complete and 0 interrupted iterations
+constant_rate   [  22% ] 03/07 VUs  0m13.0s/1m0s  5.00 iters/s
+
+running (0m14.0s), 02/07 VUs, 66 complete and 0 interrupted iterations
+constant_rate   [  23% ] 02/07 VUs  0m14.0s/1m0s  5.00 iters/s
+
+running (0m15.0s), 03/07 VUs, 70 complete and 0 interrupted iterations
+constant_rate   [  25% ] 03/07 VUs  0m15.0s/1m0s  5.00 iters/s
+
+running (0m16.0s), 03/07 VUs, 75 complete and 0 interrupted iterations
+constant_rate   [  27% ] 03/07 VUs  0m16.0s/1m0s  5.00 iters/s
+
+running (0m17.0s), 03/07 VUs, 80 complete and 0 interrupted iterations
+constant_rate   [  28% ] 03/07 VUs  0m17.0s/1m0s  5.00 iters/s
+
+running (0m18.0s), 02/07 VUs, 86 complete and 0 interrupted iterations
+constant_rate   [  30% ] 02/07 VUs  0m18.0s/1m0s  5.00 iters/s
+
+running (0m19.0s), 03/07 VUs, 90 complete and 0 interrupted iterations
+constant_rate   [  32% ] 03/07 VUs  0m19.0s/1m0s  5.00 iters/s
+
+running (0m20.0s), 03/07 VUs, 95 complete and 0 interrupted iterations
+constant_rate   [  33% ] 03/07 VUs  0m20.0s/1m0s  5.00 iters/s
+
+running (0m21.0s), 02/07 VUs, 101 complete and 0 interrupted iterations
+constant_rate   [  35% ] 02/07 VUs  0m21.0s/1m0s  5.00 iters/s
+
+running (0m22.0s), 04/07 VUs, 104 complete and 0 interrupted iterations
+constant_rate   [  37% ] 04/07 VUs  0m22.0s/1m0s  5.00 iters/s
+
+running (0m23.0s), 02/07 VUs, 111 complete and 0 interrupted iterations
+constant_rate   [  38% ] 02/07 VUs  0m23.0s/1m0s  5.00 iters/s
+
+running (0m24.0s), 02/07 VUs, 116 complete and 0 interrupted iterations
+constant_rate   [  40% ] 02/07 VUs  0m24.0s/1m0s  5.00 iters/s
+
+running (0m25.0s), 04/07 VUs, 119 complete and 0 interrupted iterations
+constant_rate   [  42% ] 04/07 VUs  0m25.0s/1m0s  5.00 iters/s
+
+running (0m26.0s), 02/07 VUs, 126 complete and 0 interrupted iterations
+constant_rate   [  43% ] 02/07 VUs  0m26.0s/1m0s  5.00 iters/s
+
+running (0m27.0s), 01/07 VUs, 132 complete and 0 interrupted iterations
+constant_rate   [  45% ] 01/07 VUs  0m27.0s/1m0s  5.00 iters/s
+
+running (0m28.0s), 02/07 VUs, 136 complete and 0 interrupted iterations
+constant_rate   [  47% ] 02/07 VUs  0m28.0s/1m0s  5.00 iters/s
+
+running (0m29.0s), 03/07 VUs, 140 complete and 0 interrupted iterations
+constant_rate   [  48% ] 03/07 VUs  0m29.0s/1m0s  5.00 iters/s
+
+running (0m30.0s), 05/07 VUs, 143 complete and 0 interrupted iterations
+constant_rate   [  50% ] 05/07 VUs  0m30.0s/1m0s  5.00 iters/s
+
+running (0m31.0s), 05/07 VUs, 148 complete and 0 interrupted iterations
+constant_rate   [  52% ] 05/07 VUs  0m31.0s/1m0s  5.00 iters/s
+
+running (0m32.0s), 03/07 VUs, 155 complete and 0 interrupted iterations
+constant_rate   [  53% ] 03/07 VUs  0m32.0s/1m0s  5.00 iters/s
+
+running (0m33.0s), 04/07 VUs, 159 complete and 0 interrupted iterations
+constant_rate   [  55% ] 04/07 VUs  0m33.0s/1m0s  5.00 iters/s
+
+running (0m34.0s), 05/07 VUs, 163 complete and 0 interrupted iterations
+constant_rate   [  57% ] 05/07 VUs  0m34.0s/1m0s  5.00 iters/s
+
+running (0m35.0s), 04/07 VUs, 169 complete and 0 interrupted iterations
+constant_rate   [  58% ] 04/07 VUs  0m35.0s/1m0s  5.00 iters/s
+
+running (0m36.0s), 04/07 VUs, 174 complete and 0 interrupted iterations
+constant_rate   [  60% ] 04/07 VUs  0m36.0s/1m0s  5.00 iters/s
+
+running (0m37.0s), 03/07 VUs, 180 complete and 0 interrupted iterations
+constant_rate   [  62% ] 03/07 VUs  0m37.0s/1m0s  5.00 iters/s
+
+running (0m38.0s), 01/07 VUs, 187 complete and 0 interrupted iterations
+constant_rate   [  63% ] 01/07 VUs  0m38.0s/1m0s  5.00 iters/s
+
+running (0m39.0s), 02/07 VUs, 191 complete and 0 interrupted iterations
+constant_rate   [  65% ] 02/07 VUs  0m39.0s/1m0s  5.00 iters/s
+
+running (0m40.0s), 04/07 VUs, 194 complete and 0 interrupted iterations
+constant_rate   [  67% ] 04/07 VUs  0m40.0s/1m0s  5.00 iters/s
+
+running (0m41.0s), 03/07 VUs, 200 complete and 0 interrupted iterations
+constant_rate   [  68% ] 03/07 VUs  0m41.0s/1m0s  5.00 iters/s
+
+running (0m42.0s), 02/07 VUs, 206 complete and 0 interrupted iterations
+constant_rate   [  70% ] 02/07 VUs  0m42.0s/1m0s  5.00 iters/s
+
+running (0m43.0s), 03/07 VUs, 210 complete and 0 interrupted iterations
+constant_rate   [  72% ] 03/07 VUs  0m43.0s/1m0s  5.00 iters/s
+
+running (0m44.0s), 04/07 VUs, 214 complete and 0 interrupted iterations
+constant_rate   [  73% ] 04/07 VUs  0m44.0s/1m0s  5.00 iters/s
+
+running (0m45.0s), 04/07 VUs, 219 complete and 0 interrupted iterations
+constant_rate   [  75% ] 04/07 VUs  0m45.0s/1m0s  5.00 iters/s
+
+running (0m46.0s), 03/07 VUs, 225 complete and 0 interrupted iterations
+constant_rate   [  77% ] 03/07 VUs  0m46.0s/1m0s  5.00 iters/s
+
+running (0m47.0s), 02/07 VUs, 231 complete and 0 interrupted iterations
+constant_rate   [  78% ] 02/07 VUs  0m47.0s/1m0s  5.00 iters/s
+
+running (0m48.0s), 02/07 VUs, 236 complete and 0 interrupted iterations
+constant_rate   [  80% ] 02/07 VUs  0m48.0s/1m0s  5.00 iters/s
+
+running (0m49.0s), 04/07 VUs, 239 complete and 0 interrupted iterations
+constant_rate   [  82% ] 04/07 VUs  0m49.0s/1m0s  5.00 iters/s
+
+running (0m50.0s), 05/07 VUs, 243 complete and 0 interrupted iterations
+constant_rate   [  83% ] 05/07 VUs  0m50.0s/1m0s  5.00 iters/s
+
+running (0m51.0s), 04/07 VUs, 249 complete and 0 interrupted iterations
+constant_rate   [  85% ] 04/07 VUs  0m51.0s/1m0s  5.00 iters/s
+
+running (0m52.0s), 03/07 VUs, 255 complete and 0 interrupted iterations
+constant_rate   [  87% ] 03/07 VUs  0m52.0s/1m0s  5.00 iters/s
+
+running (0m53.0s), 02/07 VUs, 261 complete and 0 interrupted iterations
+constant_rate   [  88% ] 02/07 VUs  0m53.0s/1m0s  5.00 iters/s
+
+running (0m54.0s), 01/07 VUs, 267 complete and 0 interrupted iterations
+constant_rate   [  90% ] 01/07 VUs  0m54.0s/1m0s  5.00 iters/s
+
+running (0m55.0s), 00/07 VUs, 273 complete and 0 interrupted iterations
+constant_rate   [  92% ] 00/07 VUs  0m55.0s/1m0s  5.00 iters/s
+
+running (0m56.0s), 03/07 VUs, 275 complete and 0 interrupted iterations
+constant_rate   [  93% ] 03/07 VUs  0m56.0s/1m0s  5.00 iters/s
+
+running (0m57.0s), 04/07 VUs, 279 complete and 0 interrupted iterations
+constant_rate   [  95% ] 04/07 VUs  0m57.0s/1m0s  5.00 iters/s
+
+running (0m58.0s), 01/07 VUs, 287 complete and 0 interrupted iterations
+constant_rate   [  97% ] 01/07 VUs  0m58.0s/1m0s  5.00 iters/s
+
+running (0m59.0s), 01/07 VUs, 292 complete and 0 interrupted iterations
+constant_rate   [  98% ] 01/07 VUs  0m59.0s/1m0s  5.00 iters/s
+
+running (1m00.0s), 04/07 VUs, 294 complete and 0 interrupted iterations
+constant_rate   [ 100% ] 04/07 VUs  1m00.0s/1m0s  5.00 iters/s
+
+running (1m01.0s), 04/07 VUs, 295 complete and 0 interrupted iterations
+constant_rate ↓ [ 100% ] 05/07 VUs  1m0s  5.00 iters/s
+
+running (1m02.0s), 01/07 VUs, 298 complete and 0 interrupted iterations
+constant_rate ↓ [ 100% ] 05/07 VUs  1m0s  5.00 iters/s
+
+
+  █ THRESHOLDS 
+
+    transport_errors
+    ✓ 'count==0' count=0
+
+
+  █ TOTAL RESULTS 
+
+    checks_total.......: 598    9.642098/s
+    checks_succeeded...: 85.28% 510 out of 598
+    checks_failed......: 14.71% 88 out of 598
+
+    ✓ status valido (nao transporte)
+    ✗ status esperado 200
+      ↳  70% — ✓ 211 / ✗ 88
+
+    CUSTOM
+    transport_errors...............: 0      0/s
+
+    HTTP
+    http_req_duration..............: avg=625.89ms min=9.9ms   med=17.94ms max=2.04s p(90)=2.01s p(95)=2.01s
+      { expected_response:true }...: avg=879.1ms  min=9.9ms   med=21.05ms max=2.04s p(90)=2.01s p(95)=2.02s
+    http_req_failed................: 29.43% 88 out of 299
+    http_reqs......................: 299    4.821049/s
+
+    EXECUTION
+    dropped_iterations.............: 2      0.032248/s
+    iteration_duration.............: avg=626.33ms min=10.22ms med=18.27ms max=2.04s p(90)=2.01s p(95)=2.01s
+    iterations.....................: 299    4.821049/s
+    vus............................: 1      min=0         max=5
+    vus_max........................: 7      min=5         max=7
+
+    NETWORK
+    data_received..................: 92 kB  1.5 kB/s
+    data_sent......................: 34 kB  545 B/s
+
+
+
+
+running (1m02.0s), 00/07 VUs, 299 complete and 0 interrupted iterations
+constant_rate ✓ [ 100% ] 00/07 VUs  1m0s  5.00 iters/s
+

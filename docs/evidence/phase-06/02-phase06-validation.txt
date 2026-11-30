@@ -1,0 +1,65 @@
+﻿=== 1. docker compose ps ===
+NAME            IMAGE                                    COMMAND                  SERVICE         CREATED          STATUS                    PORTS
+alloy           grafana/alloy:v1.22.0                    "/bin/alloy run --se…"   alloy           21 minutes ago   Up 34 seconds (healthy)   127.0.0.1:12345->12345/tcp
+grafana         grafana/grafana:13.2.7                   "/run.sh"                grafana         39 minutes ago   Up 4 minutes (healthy)    127.0.0.1:3000->3000/tcp
+inventory-api   devops-observability-lab-inventory-api   "java -javaagent:/ap…"   inventory-api   5 minutes ago    Up 5 minutes (healthy)    8081/tcp
+loki            grafana/loki:3.7.11                      "/usr/bin/loki -conf…"   loki            5 minutes ago    Up 5 minutes              3100/tcp
+orders-api      devops-observability-lab-orders-api      "java -javaagent:/ap…"   orders-api      5 minutes ago    Up 4 minutes (healthy)    127.0.0.1:8080->8080/tcp
+prometheus      prom/prometheus:v3.16.0                  "/bin/prometheus --c…"   prometheus      55 minutes ago   Up 54 minutes (healthy)   127.0.0.1:9090->9090/tcp
+tempo           grafana/tempo:3.1.1                      "/tempo -config.file…"   tempo           5 minutes ago    Up 37 seconds
+
+=== 2. Non-root users ===
+orders-api: uid=100(appuser) gid=101(appgroup) groups=101(appgroup)
+inventory-api: uid=100(appuser) gid=101(appgroup) groups=101(appgroup)
+
+=== 3. Readiness HTTP (Loki & Tempo via observability-net) ===
+Loki /ready: ready
+Tempo /ready: ready
+
+=== 4. Grafana Tempo Datasource Health ===
+{"message":"Data source is working","status":"OK"}
+
+=== 5. Three Tracing Scenarios ===
+Scenario=normal | Timestamp=2026-11-29T21:01:39-03:00 | HTTP=200 | ElapsedMs=1508 | Body={"pedido":{"id":1001,"cliente":"Cliente Teste","valor":199.90,"status":"PAGO"},"estoque":{"disponivel":true,"cenario":"normal","quantidade":12,"pedidoId":1001,"produto":"Kit Observabilidade Lab"},"cenario":"normal"}
+Scenario=lento | Timestamp=2026-11-29T21:01:41-03:00 | HTTP=200 | ElapsedMs=2035.2 | Body={"pedido":{"id":1001,"cliente":"Cliente Teste","valor":199.90,"status":"PAGO"},"estoque":{"disponivel":true,"cenario":"lento","quantidade":12,"pedidoId":1001,"produto":"Kit Observabilidade Lab"},"cenario":"lento"}
+Scenario=erro | Timestamp=2026-11-29T21:01:43-03:00 | HTTP=502 | ElapsedMs=86.5 | Body={"erro":"Falha ao consultar servico de estoque","cenario":"erro","dependencyStatus":500,"pedidoId":1001}
+
+=== 6. TraceQL Search & Trace Details via Grafana Tempo Proxy ===
+--- TraceQL (by_orders): { resource.service.name = "orders-api" } -> traces=5 ---
+  traceID=273e45c7e99ddab6662444e64b0a67c0 | rootService=orders-api | rootTraceName=GET /actuator/prometheus | durationMs=38
+  traceID=3eaca137c36a177eb39d314270f7a923 | rootService=orders-api | rootTraceName=GET /actuator/health | durationMs=31
+  traceID=498cbcd004ec44b7c3a41430c14a5c1a | rootService=orders-api | rootTraceName=GET /actuator/prometheus | durationMs=35
+  traceID=6b00c736906663bb459156db9924f2fd | rootService=orders-api | rootTraceName=GET /actuator/prometheus | durationMs=22
+  traceID=572b224777bbe6c373a4d1ff7d7d1bb7 | rootService=orders-api | rootTraceName=GET /actuator/prometheus | durationMs=23
+--- TraceQL (both_services): { resource.service.name = "orders-api" } && { resource.service.name = "inventory-api" } -> traces=0 ---
+--- TraceQL (slow_gt_1s): { duration > 1s } -> traces=0 ---
+--- TraceQL (error_status): { status = error } -> traces=0 ---
+--- TraceQL (specific_route): { resource.service.name = "orders-api" && span.http.route = "/pedidos/{id}/disponibilidade" } -> traces=0 ---
+
+=== 7. Spans & Parent-Child Verification (Sample Trace) + Correlated Logs in Loki ===
+Sample TraceID: 273e45c7e99ddab6662444e64b0a67c0
+  Service=orders-api | Span=GET /actuator/prometheus | SpanID=gTVpIoU4lGo= | ParentSpanID= | DurationMs=38.3
+Loki correlated logs for trace_id=273e45c7e99ddab6662444e64b0a67c0:
+{"results":{"A":{"status":200,"frames":[{"schema":{"refId":"A","meta":{"typeVersion":"0 0","custom":"@{frameType=LabeledTimeValues}","stats":"              ","executedQueryString":"Expr: {service_name=~\"orders-api|inventory-api\"} | json | trace_id=\"273e45c7e99ddab6662444e64b0a67c0\""},"fields":["@{name=labels; type=other; typeInfo=}","@{name=Time; type=time; typeInfo=}","@{name=Line; type=string; typeInfo=}","@{name=tsNs; type=string; typeInfo=}","@{name=labelTypes; type=other; typeInfo=; config=}","@{name=id; type=string; typeInfo=}"]},"data":{"values":["","","","","",""]}}]}}}
+
+=== 8. Tempo Restart & Persistence Check ===
+docker :  Container tempo Restarting 
+At line:101 char:10
++ $log += (docker compose restart tempo 2>&1 | Out-String).Trim()
++          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ( Container tempo Restarting :String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+ Container tempo Started
+Tempo /ready after restart: ready
+Persisted trace 273e45c7e99ddab6662444e64b0a67c0 after Tempo restart -> batches=1
+
+=== 9. Final docker stats --no-stream ===
+CONTAINER ID   NAME            CPU %     MEM USAGE / LIMIT     MEM %     NET I/O           BLOCK I/O     PIDS
+5f5db1a7edec   orders-api      11.91%    294.5MiB / 9.627GiB   2.99%     62kB / 2.38MB     0B / 197kB    54
+ed9cf6a694e3   loki            2.68%     94.92MiB / 9.627GiB   0.96%     341kB / 7.26MB    0B / 168kB    14
+099358f931ef   tempo           0.62%     47.72MiB / 9.627GiB   0.48%     5.35kB / 2.46kB   0B / 0B       15
+d63f81b4420f   inventory-api   0.23%     275.6MiB / 9.627GiB   2.80%     10.8kB / 20.9kB   0B / 193kB    48
+56561298d67f   alloy           2.26%     45.49MiB / 9.627GiB   0.46%     51kB / 49.2kB     0B / 49.2kB   11
+2952d3d511eb   grafana         2.90%     510.4MiB / 9.627GiB   5.18%     5.06MB / 834kB    0B / 705kB    146
+081244a0f1a7   prometheus      1.21%     31.23MiB / 9.627GiB   0.32%     38.9MB / 7.87MB   0B / 2.13MB   14

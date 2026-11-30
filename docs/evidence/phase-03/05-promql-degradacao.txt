@@ -1,0 +1,29 @@
+﻿Timestamp: 2026-11-29T20:12:04-03:00
+Window: [2m] after degradacao
+=== up ===
+Query: up{job="orders-api"}
+{"status":"success","data":{"resultType":"vector","result":[{"metric":{"__name__":"up","instance":"orders-api:8080","job":"orders-api"},"value":[1795993924.482,"1"]}]}}
+=== rps_total ===
+Query: sum(rate(http_server_requests_seconds_count{job="orders-api", uri!~"/actuator.*"}[2m]))
+{"status":"success","data":{"resultType":"vector","result":[{"metric":{},"value":[1795993924.790,"1.3043478260869565"]}]}}
+=== rps_by_endpoint ===
+Query: sum by (uri, status) (rate(http_server_requests_seconds_count{job="orders-api", uri!~"/actuator.*"}[2m]))
+{"status":"success","data":{"resultType":"vector","result":[{"metric":{"status":"404","uri":"/pedidos/{id}"},"value":[1795993924.799,"0.13043478260869565"]},{"metric":{"status":"200","uri":"/pedidos/{id}"},"value":[1795993924.799,"0.5739130434782609"]},{"metric":{"status":"500","uri":"/simulacao/erro"},"value":[1795993924.799,"0.30434782608695654"]},{"metric":{"status":"200","uri":"/simulacao/lentidao"},"value":[1795993924.799,"0.2956521739130435"]}]}}
+=== error_5xx_pct ===
+Query: 100 * (sum(rate(http_server_requests_seconds_count{job="orders-api", status=~"5..", uri!~"/actuator.*"}[2m])) or vector(0)) / clamp_min(sum(rate(http_server_requests_seconds_count{job="orders-api", uri!~"/actuator.*"}[2m])), 1e-9)
+{"status":"success","data":{"resultType":"vector","result":[{"metric":{},"value":[1795993924.808,"23.333333333333336"]}]}}
+=== latency_avg_sec ===
+Query: sum(rate(http_server_requests_seconds_sum{job="orders-api", uri!~"/actuator.*"}[2m])) / sum(rate(http_server_requests_seconds_count{job="orders-api", uri!~"/actuator.*"}[2m]))
+{"status":"success","data":{"resultType":"vector","result":[{"metric":{},"value":[1795993924.820,"0.4559626673133333"]}]}}
+=== latency_p95_by_uri_sec ===
+Query: histogram_quantile(0.95, sum by (le, uri) (rate(http_server_requests_seconds_bucket{job="orders-api", uri!~"/actuator.*"}[2m])))
+{"status":"success","data":{"resultType":"vector","result":[{"metric":{"uri":"/pedidos/{id}"},"value":[1795993924.833,"0.00473956339"]},{"metric":{"uri":"/simulacao/erro"},"value":[1795993924.833,"0.0035826322499999995"]},{"metric":{"uri":"/simulacao/lentidao"},"value":[1795993924.833,"2.12958794995"]}]}}
+=== jvm_heap_mib ===
+Query: sum(jvm_memory_used_bytes{job="orders-api", area="heap"}) / 1024 / 1024
+{"status":"success","data":{"resultType":"vector","result":[{"metric":{},"value":[1795993924.901,"21.55394744873047"]}]}}
+=== process_cpu_pct ===
+Query: process_cpu_usage{job="orders-api"} * 100
+{"status":"success","data":{"resultType":"vector","result":[{"metric":{"instance":"orders-api:8080","job":"orders-api"},"value":[1795993924.909,"0.14734774066797643"]}]}}
+=== uptime_sec ===
+Query: process_uptime_seconds{job="orders-api"}
+{"status":"success","data":{"resultType":"vector","result":[{"metric":{"__name__":"process_uptime_seconds","instance":"orders-api:8080","job":"orders-api"},"value":[1795993924.918,"334.854"]}]}}
